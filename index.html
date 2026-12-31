@@ -795,23 +795,10 @@ const kakaoReady = () => {
   return !!window.Kakao.isInitialized?.();
 };
 const kakaoLink = url => ({ mobileWebUrl: url, webUrl: url });
+const isKakao4002 = e => e?.code === 4002 || e?.error_code === 4002 || /4002/.test(String(e?.message || e));
 $('shareBtn').addEventListener('click', async () => {
   const { title, text, url, image } = sharePayload();
   if (kakaoReady()) {
-    if (window.Kakao.Share.sendScrap) {
-      try {
-        await window.Kakao.Share.sendScrap({ requestUrl: url });
-        return;
-      } catch (e) { console.warn('Kakao sendScrap', e); }
-    }
-    try {
-      await window.Kakao.Share.sendDefault({
-        objectType: 'text',
-        text: `${title}\n${koDate} ${koTime}\n${url}`,
-        link: kakaoLink(url)
-      });
-      return;
-    } catch (e) { console.warn('Kakao text share', e); }
     try {
       await window.Kakao.Share.sendDefault({
         objectType: 'feed',
@@ -824,7 +811,14 @@ $('shareBtn').addEventListener('click', async () => {
         buttons: [{ title: '청첩장 보기', link: kakaoLink(url) }]
       });
       return;
-    } catch (e) { console.warn('Kakao feed share', e); }
+    } catch (e) {
+      console.warn('Kakao feed share', e);
+      if (isKakao4002(e)) {
+        toast('카카오 4002: JS SDK 도메인과 제품 링크 웹 도메인에 https://sjh010.github.io 를 등록해 주세요.');
+        copyText(text, '공유 설정 전까지 아래 문구를 붙여넣어 주세요.');
+        return;
+      }
+    }
   }
   if (navigator.share) {
     try {
@@ -836,7 +830,7 @@ $('shareBtn').addEventListener('click', async () => {
 });
 if (CONFIG.kakaoJsKey) {
   const sdk = document.createElement('script');
-  sdk.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+  sdk.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';
   sdk.crossOrigin = 'anonymous';
   sdk.onload = () => { if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(CONFIG.kakaoJsKey); };
   document.head.append(sdk);

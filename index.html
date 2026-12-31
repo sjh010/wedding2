@@ -122,22 +122,13 @@
 .ed-tabs button[aria-selected="true"]{background:var(--text);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .ed-loc-body{font-size:14px;line-height:1.7;color:#334155;margin-bottom:16px;text-align:left}
 .ed-loc-body p{margin:0 0 8px}
-/* Editorial 슬라이드 갤러리 (tape .g-layout과 분리) */
-.ed-gallery{margin:0}
-.ed-gallery__stage{position:relative;width:100%;aspect-ratio:3/4;touch-action:pan-y}
-.ed-gallery__hit{position:absolute;inset:0;margin:0;padding:0;border:0;background:#e8e8e8;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ed-gallery__nav{position:absolute;top:50%;z-index:2;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:#000;transform:translateY(-50%);cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent}
-.ed-gallery__nav svg{display:block;width:14px;height:14px}
-.ed-gallery__nav--prev{left:10px}
-.ed-gallery__nav--next{right:10px}
-.ed-gallery__thumbs-wrap{margin-top:12px;overflow:hidden}
-.ed-gallery__thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.ed-gallery__thumbs::-webkit-scrollbar{display:none}
-.ed-gallery__thumb{flex:0 0 calc((100% - 30px)/6);width:calc((100% - 30px)/6);aspect-ratio:1;margin:0;padding:0;border:2px solid transparent;background:#e8e8e8;cursor:pointer;overflow:hidden;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.ed-gallery__thumb>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.ed-gallery__hit>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.ed-gallery__thumb[aria-selected="true"]{border-color:#000}
-.ed-gallery__count{margin:12px 0 0;text-align:center;font-size:12px;line-height:1;color:#707070}
+/* Editorial 썸네일 그리드 갤러리 → 탭 시 확대 뷰어 */
+.ed-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+.ed-gallery-grid__cell{
+  margin:0;padding:0;border:0;aspect-ratio:1;background:#e5e5e5;cursor:pointer;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none
+}
+.ed-gallery-grid__cell>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 /* Editorial 전체화면 뷰어 */
 [data-style=editorial] .viewer{background:#0a0a0a;color:#fff;max-width:100%;width:100%;height:100dvh;border:0}
 [data-style=editorial] .viewer::backdrop{background:rgba(0,0,0,.9)}
@@ -405,21 +396,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
         <div class="g-grid" id="gGrid"></div>
       </div>
       <div class="ed-gallery editorial-only" id="edGallery" hidden>
-        <div class="ed-gallery__stage" id="edGalleryStage">
-          <button type="button" class="ed-gallery__nav ed-gallery__nav--prev" id="edGalPrev" aria-label="이전 사진">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-          </button>
-          <button type="button" class="ed-gallery__hit" id="edGalMain" aria-label="사진 크게 보기">
-            <img id="edGalMainImg" alt="" decoding="async" fetchpriority="low">
-          </button>
-          <button type="button" class="ed-gallery__nav ed-gallery__nav--next" id="edGalNext" aria-label="다음 사진">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-          </button>
-        </div>
-        <div class="ed-gallery__thumbs-wrap">
-          <div class="ed-gallery__thumbs" id="edGalThumbs" role="tablist" aria-label="갤러리 썸네일"></div>
-        </div>
-        <p class="ed-gallery__count" id="edGalCount" aria-live="polite"></p>
+        <div class="ed-gallery-grid" id="edGalleryGrid" role="list" aria-label="갤러리 사진"></div>
       </div>
     </div>
   </section>
@@ -1032,81 +1009,24 @@ function uniqueGalleryPhotos(list) {
   });
 }
 
-function initEdSlideGallery(photos) {
-  const root = $('edGallery');
-  const mainImg = $('edGalMainImg');
-  const thumbs = $('edGalThumbs');
-  const countEl = $('edGalCount');
-  const stage = $('edGalleryStage');
-  let index = 0;
-  const total = photos.length;
-  const pad = n => String(n).padStart(2, '0');
-
-  const scrollThumbIntoView = (btn) => {
-    if (!btn) return;
-    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-  };
-
-  const setIndex = next => {
-    index = (next + total) % total;
-    const photo = photos[index];
-    mainImg.src = photo.src;
-    mainImg.alt = photo.alt || '';
-    countEl.textContent = `${pad(index + 1)} / ${pad(total)}`;
-    thumbs.querySelectorAll('.ed-gallery__thumb').forEach((t, i) => {
-      const on = i === index;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-    });
-    scrollThumbIntoView(thumbs.children[index]);
-  };
-
-  photos.forEach((photo, i) => {
+function initEdGridGallery(photos) {
+  const grid = $('edGalleryGrid');
+  photos.forEach((photo, index) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'ed-gallery__thumb';
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-label', `사진 ${i + 1}`);
+    btn.className = 'ed-gallery-grid__cell';
+    btn.setAttribute('role', 'listitem');
+    btn.setAttribute('aria-label', photo.alt || `갤러리 사진 ${index + 1}`);
     const img = document.createElement('img');
     img.src = photo.src;
     img.alt = '';
-    if (i > 5) img.loading = 'lazy';
+    img.decoding = 'async';
+    if (index > 5) img.loading = 'lazy';
     btn.append(img);
-    btn.addEventListener('click', () => setIndex(i));
-    thumbs.append(btn);
+    btn.addEventListener('click', () => openViewer(index));
+    grid.append(btn);
   });
-
-  $('edGalPrev').addEventListener('click', e => { e.stopPropagation(); setIndex(index - 1); });
-  $('edGalNext').addEventListener('click', e => { e.stopPropagation(); setIndex(index + 1); });
-  $('edGalMain').addEventListener('click', () => openViewer(index));
-
-  let swipe = null;
-  stage.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) return;
-    const t = e.touches[0];
-    swipe = { x: t.clientX, y: t.clientY, axis: null };
-  }, { passive: true });
-  stage.addEventListener('touchmove', e => {
-    if (!swipe || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    const dx = t.clientX - swipe.x;
-    const dy = t.clientY - swipe.y;
-    if (swipe.axis === null) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
-    }
-    if (swipe.axis === 'x') e.preventDefault();
-  }, { passive: false });
-  stage.addEventListener('touchend', e => {
-    if (!swipe) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - swipe.x;
-    if (swipe.axis === 'x' && Math.abs(dx) > 42) setIndex(index + (dx < 0 ? 1 : -1));
-    swipe = null;
-  }, { passive: true });
-
-  root.hidden = false;
-  setIndex(0);
+  $('edGallery').hidden = false;
 }
 
 if (gallery.length) {
@@ -1116,7 +1036,7 @@ if (gallery.length) {
       { src: CONFIG.images.hero, alt: heroAlt, width: 1350, height: 1800 },
       ...CONFIG.images.gallery
     ]);
-    initEdSlideGallery(viewerPhotos);
+    initEdGridGallery(viewerPhotos);
   } else {
     viewerPhotos = gallery;
     const heroBtn = $('gHero');

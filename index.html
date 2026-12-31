@@ -8,7 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="소정환 ♥ 김은솔 결혼합니다">
 <meta property="og:description" content="">
-<meta property="og:image" content="assets/images/couple-share.jpg">
+<meta property="og:image" content="">
+<meta property="og:url" content="">
 <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg">
 <title>소정환 &amp; 김은솔 결혼합니다</title>
 <link rel="preload" as="image" href="assets/images/couple-1070.webp">
@@ -425,8 +426,15 @@ const whenLine = `${y}. ${String(m).padStart(2,'0')}. ${String(d).padStart(2,'0'
   new Intl.DateTimeFormat('en', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(start).toUpperCase();
 
 document.title = `${CONFIG.groom} & ${CONFIG.bride} 결혼합니다`;
+const sharePageUrl = () => {
+  const raw = (CONFIG.shareUrl || location.href.split('#')[0]).trim();
+  return raw.endsWith('/') ? raw : `${raw}/`;
+};
+const absAsset = path => new URL(path, sharePageUrl()).href;
 document.querySelector('[property="og:title"]').content = `${CONFIG.groom} ♥ ${CONFIG.bride} 결혼합니다`;
 document.querySelector('[property="og:description"]').content = `${koDate} ${koTime} · ${CONFIG.venue.name} ${CONFIG.venue.hall}`;
+document.querySelector('[property="og:image"]').content = absAsset('assets/images/couple-share.jpg');
+document.querySelector('[property="og:url"]').content = sharePageUrl();
 
 const heroAlt = `${CONFIG.groom}와 ${CONFIG.bride}`;
 $('coverImg').src = CONFIG.images.hero;
@@ -771,30 +779,43 @@ async function copyText(value, ok) {
 }
 $('copyAddr').addEventListener('click', () => copyText(CONFIG.venue.address, '주소가 복사되었습니다.'));
 
-const shareUrl = () => CONFIG.shareUrl || location.href.split('#')[0];
+const shareUrl = sharePageUrl;
+const sharePayload = () => ({
+  title: `${CONFIG.groom} ♥ ${CONFIG.bride} 결혼합니다`,
+  text: `${CONFIG.groom} ♥ ${CONFIG.bride}\n${koDate} ${koTime}\n${shareUrl()}`,
+  url: shareUrl(),
+  image: absAsset('assets/images/couple-share.jpg')
+});
 $('linkBtn').addEventListener('click', () => copyText(shareUrl(), '링크가 복사되었습니다.'));
 $('shareBtn').addEventListener('click', async () => {
-  if (CONFIG.kakaoJsKey && window.Kakao?.isInitialized?.() && window.Kakao.Share) {
+  const { title, text, url, image } = sharePayload();
+  if (CONFIG.kakaoJsKey && window.Kakao?.Share) {
+  if (!window.Kakao.isInitialized?.()) {
+    try { window.Kakao.init(CONFIG.kakaoJsKey); } catch (e) { console.warn('Kakao init', e); }
+  }
+  if (window.Kakao.isInitialized?.()) {
     try {
       await window.Kakao.Share.sendDefault({
         objectType: 'feed',
         content: {
-          title: `${CONFIG.groom} ♥ ${CONFIG.bride} 결혼합니다`,
-          description: koDate,
-          imageUrl: new URL(CONFIG.images.hero, location.href).href,
-          link: { mobileWebUrl: shareUrl(), webUrl: shareUrl() }
-        }
+          title,
+          description: `${koDate} ${koTime} · ${CONFIG.venue.name}`,
+          imageUrl: image,
+          link: { mobileWebUrl: url, webUrl: url }
+        },
+        buttons: [{ title: '청첩장 보기', link: { mobileWebUrl: url, webUrl: url } }]
       });
       return;
-    } catch {}
+    } catch (e) { console.warn('Kakao share', e); }
+  }
   }
   if (navigator.share) {
     try {
-      await navigator.share({ title: document.title, text: `${CONFIG.groom} ♥ ${CONFIG.bride}`, url: shareUrl() });
+      await navigator.share({ title, text, url });
       return;
     } catch (e) { if (e.name === 'AbortError') return; }
   }
-  copyText(shareUrl(), '링크가 복사되었습니다.');
+  copyText(`${text}`, '링크와 안내 문구가 복사되었습니다. 채팅창에 붙여넣어 주세요.');
 });
 if (CONFIG.kakaoJsKey) {
   const sdk = document.createElement('script');

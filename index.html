@@ -74,8 +74,11 @@
 [data-style=editorial] #invitation .rule,[data-style=editorial] #invitation .family{display:none}
 [data-style=editorial] .body-ko{font-family:var(--sans);font-size:15px;line-height:1.85;text-align:center;color:#333}
 [data-style=editorial] .lead{font:400 15px/1.65 var(--sans);letter-spacing:0;text-align:center;color:var(--text);margin:0 0 18px}
-[data-style=editorial] .btn{border-radius:0;border-color:#d4d4d4;font-size:14px;font-weight:500;background:#fff}
-[data-style=editorial] .btn[aria-expanded="true"]{border-color:var(--text);background:#fafafa}
+[data-style=editorial] .page .btn{
+  border-radius:8px;border-color:#e5e7eb;font-size:14px;font-weight:500;background:#fff;min-height:44px;-webkit-appearance:none;appearance:none
+}
+[data-style=editorial] .page .btn[aria-expanded="true"]{border-color:var(--text);background:#fafafa}
+[data-style=editorial] .page .text-link{min-height:auto;line-height:1.5;font-size:14px;padding:8px 0}
 [data-style=editorial] .sect-note{font-size:14px;line-height:1.75;margin:0 0 18px}
 [data-style=editorial] .closing-sect .taped--sm{display:none}
 [data-style=editorial] .closing-sect h2{font-size:20px;font-weight:600;margin-bottom:16px}
@@ -89,19 +92,20 @@
 [data-style=editorial] .map-host{border:1px solid var(--ed-frame);border-radius:12px;overflow:hidden}
 [data-style=editorial] .btn-row--3{gap:8px}
 [data-style=editorial] .btn-row--3 .btn{border-radius:8px;border-color:#e5e7eb;background:#fff;font-size:12px;font-weight:500;padding:10px 6px}
-[data-style=editorial] .g-hero{display:none!important}
-[data-style=editorial] .g-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-[data-style=editorial] .g-cell img{aspect-ratio:1/1!important;object-fit:cover}
+[data-style=editorial] .g-grid--ed{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+[data-style=editorial] .g-grid--ed .g-cell{aspect-ratio:1;position:relative;padding:0;border:0;background:#dfd3c5;-webkit-appearance:none;appearance:none}
+[data-style=editorial] .g-grid--ed .g-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;aspect-ratio:auto!important}
+[data-style=editorial] .g-layout{gap:0}
 [data-style=editorial] .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 [data-style=editorial] .profile-card{text-align:center;display:flex;flex-direction:column;align-items:center}
 [data-style=editorial] .profile-card .profile-rows{text-align:left;width:100%}
 [data-style=editorial] .account-chooser .btn{border-radius:8px;border-color:#e5e7eb;padding:14px 10px}
 [data-style=editorial] .account-panel{border:1px solid var(--ed-frame);border-radius:12px;padding:4px 14px;background:#fff}
 #profiles{background:var(--bg-profiles)}
-.ed-hero{position:relative;min-height:680px;color:#fff;overflow:hidden}
+.ed-hero{position:relative;min-height:min(680px,100svh);color:#fff;overflow:hidden}
 .ed-hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:grayscale(1)}
 .ed-hero__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55));pointer-events:none}
-.ed-hero__inner{position:relative;z-index:1;min-height:680px;display:flex;flex-direction:column;justify-content:space-between;padding:max(28px,env(safe-area-inset-top) + 20px) 28px 28px}
+.ed-hero__inner{position:relative;z-index:1;min-height:min(680px,100svh);display:flex;flex-direction:column;justify-content:space-between;padding:max(28px,env(safe-area-inset-top) + 20px) 28px 28px}
 .ed-hero__top{display:flex;justify-content:space-between;align-items:flex-start;font:500 11px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase}
 .ed-hero__stack{margin-top:auto}
 .ed-hero__display{margin:0 0 0;font:400 clamp(34px,10.5vw,44px)/.95 var(--display);letter-spacing:.04em;text-transform:uppercase}
@@ -125,6 +129,30 @@
 .ed-tabs button[aria-selected="true"]{background:var(--text);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .ed-loc-body{font-size:14px;line-height:1.7;color:#334155;margin-bottom:16px;text-align:left}
 .ed-loc-body p{margin:0 0 8px}
+.dlg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--white);font-size:13px;font-weight:500;color:var(--text);border-radius:8px;text-decoration:none;flex-shrink:0;-webkit-appearance:none;appearance:none}
+.dlg-btn--primary{display:flex;width:100%;min-height:48px;margin-top:6px;border-color:var(--text);background:var(--text);color:var(--white);font-size:15px;font-weight:600;border-radius:8px}
+[data-style=editorial] dialog:not(.viewer){
+  width:min(390px,calc(100% - 24px));max-height:min(88dvh,720px);border-radius:16px;margin:auto;border:1px solid var(--ed-frame)
+}
+[data-style=editorial] dialog:not(.viewer)::backdrop{background:rgba(15,23,42,.42)}
+[data-style=editorial] .sheet{padding:18px 20px calc(18px + env(safe-area-inset-bottom))}
+[data-style=editorial] .sheet-bar{align-items:center;margin-bottom:12px}
+[data-style=editorial] .sheet-bar h2{font-size:18px;font-weight:600}
+[data-style=editorial] .sheet-x{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;font:300 28px/1 var(--sans);color:var(--muted);padding:0}
+[data-style=editorial] .contact-line{align-items:center;gap:12px;font-size:14px}
+[data-style=editorial] dialog form label,[data-style=editorial] dialog fieldset legend{font-size:13px;font-weight:600}
+[data-style=editorial] dialog form input:not([type=radio]),[data-style=editorial] dialog form select{
+  border-radius:8px;border-color:#e5e7eb;font-size:16px;background:#fff
+}
+[data-style=editorial] dialog .choice label{border-radius:8px;border-color:#e5e7eb;background:#fff;min-height:48px}
+[data-style=editorial] dialog .choice label:has(:checked){border-color:var(--text);background:#fafafa}
+[data-style=editorial] .viewer-foot button{
+  display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.28);
+  border-radius:50%;background:rgba(0,0,0,.35);font-size:22px;line-height:1;color:#fff;padding:0
+}
+[data-style=editorial] .viewer .sheet-x{color:#f2f2f2;background:transparent;border:0}
+[data-style=editorial] .viewer-top{font-size:13px;color:#d4d4d4}
+[data-style=editorial] #location .map-host{margin-top:12px}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh)}
@@ -343,10 +371,11 @@ fieldset{border:0;margin:0 0 10px;padding:0}
         <p class="sect-en">Gallery</p>
         <h2 class="sect-ko sr-only">갤러리</h2>
       </header>
-      <div class="g-layout" role="list">
+      <div class="g-layout tape-only" role="list">
         <button type="button" class="g-hero" id="gHero" hidden aria-label="갤러리 대표 사진"></button>
         <div class="g-grid" id="gGrid"></div>
       </div>
+      <div class="g-grid g-grid--ed editorial-only" id="gGridEd" role="list" hidden></div>
     </div>
   </section>
 
@@ -371,9 +400,12 @@ fieldset{border:0;margin:0 0 10px;padding:0}
           <img id="mapStatic" alt="" hidden>
         </div>
       </div>
-      <div class="btn-row btn-row--2" style="margin-top:18px">
+      <div class="btn-row btn-row--2 tape-only" style="margin-top:18px">
         <button type="button" class="btn" id="copyAddr">주소 복사</button>
         <a class="btn" id="dirLink" target="_blank" rel="noopener">길찾기</a>
+      </div>
+      <div class="btn-row editorial-only" style="margin-top:12px">
+        <button type="button" class="btn" id="copyAddrEd" style="width:100%">주소 복사</button>
       </div>
       <dl class="transport" id="transport"></dl>
       <div class="btn-row btn-row--3 tape-only" style="margin-top:20px">
@@ -459,7 +491,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
         <div class="choice"><label><input type="radio" name="meal" value="함께 식사" required>함께 식사</label><label><input type="radio" name="meal" value="식사 안 함">식사 안 함</label></div>
       </fieldset>
       <p class="form-hint">입력 정보는 확인용이며 서버에 저장·전송하지 않습니다.</p>
-      <button type="submit" class="btn" style="width:100%">입력 내용 확인</button>
+      <button type="submit" class="dlg-btn dlg-btn--primary">입력 내용 확인</button>
       <p class="form-msg" id="formMsg" role="status" hidden></p>
     </form>
   </div>
@@ -662,7 +694,7 @@ $('contactList').replaceChildren(...CONFIG.contacts.map(c => {
   row.innerHTML = `<span>${c.label} · ${c.name}</span>`;
   if (c.phone) {
     const a = document.createElement('a');
-    a.className = 'btn';
+    a.className = 'dlg-btn';
     a.href = `tel:${c.phone}`;
     a.textContent = '전화';
     row.append(a);
@@ -921,11 +953,25 @@ let gallery = CONFIG.images.gallery.filter(p => p.src !== CONFIG.images.hero);
 if (!gallery.length) gallery = [...CONFIG.images.gallery];
 let viewerPhotos = gallery;
 
-function galleryImg(photo, lazy) {
+function uniquePhotos(list) {
+  const seen = new Set();
+  return list.filter(p => {
+    const src = (p.src || '').trim();
+    if (!src || seen.has(src)) return false;
+    seen.add(src);
+    return true;
+  });
+}
+
+function galleryImg(photo, lazy, square) {
   const img = document.createElement('img');
   img.src = photo.src;
-  img.alt = photo.alt;
+  img.alt = photo.alt || '';
   if (lazy) img.loading = 'lazy';
+  if (square) {
+    img.decoding = 'async';
+    return img;
+  }
   if (photo.width && photo.height) {
     const ratio = photo.width / photo.height;
     img.style.aspectRatio = ratio > 1 ? '5/4' : '4/5';
@@ -934,48 +980,37 @@ function galleryImg(photo, lazy) {
   return img;
 }
 
+function appendGalleryCell(grid, photo, index, { square, lazy }) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'g-cell';
+  btn.setAttribute('role', 'listitem');
+  btn.append(galleryImg(photo, lazy, square));
+  btn.addEventListener('click', () => openViewer(index));
+  grid.append(btn);
+}
+
 if (gallery.length) {
   $('gallery').hidden = false;
-  const heroBtn = $('gHero');
-  const gGrid = $('gGrid');
   if (isEditorial()) {
-    heroBtn.hidden = true;
-    const allPhotos = [
+    const gGridEd = $('gGridEd');
+    gGridEd.hidden = false;
+    viewerPhotos = uniquePhotos([
       { src: CONFIG.images.hero, alt: heroAlt, width: 1350, height: 1800 },
       ...CONFIG.images.gallery
-    ];
-    viewerPhotos = allPhotos;
-    allPhotos.forEach((photo, index) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'g-cell';
-      btn.setAttribute('role', 'listitem');
-      const img = galleryImg(photo, index > 2);
-      if (isEditorial()) {
-        img.style.aspectRatio = '1';
-        img.style.objectFit = 'cover';
-      }
-      btn.append(img);
-      btn.addEventListener('click', () => openViewer(index));
-      gGrid.append(btn);
-    });
+    ]);
+    viewerPhotos.forEach((photo, index) => appendGalleryCell(gGridEd, photo, index, { square: true, lazy: index > 5 }));
   } else {
+    const heroBtn = $('gHero');
+    const gGrid = $('gGrid');
+    viewerPhotos = gallery;
     const heroPhoto = gallery[0];
     const gridPhotos = gallery.slice(1);
     heroBtn.hidden = false;
     heroBtn.setAttribute('role', 'listitem');
-    heroBtn.replaceChildren(galleryImg(heroPhoto, false));
+    heroBtn.replaceChildren(galleryImg(heroPhoto, false, false));
     heroBtn.addEventListener('click', () => openViewer(0));
-    gridPhotos.forEach((photo, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'g-cell';
-      btn.setAttribute('role', 'listitem');
-      btn.append(galleryImg(photo, true));
-      const index = i + 1;
-      btn.addEventListener('click', () => openViewer(index));
-      gGrid.append(btn);
-    });
+    gridPhotos.forEach((photo, i) => appendGalleryCell(gGrid, photo, i + 1, { square: false, lazy: true }));
   }
 }
 
@@ -1007,7 +1042,7 @@ Object.keys(CONFIG.accounts).forEach(key => {
       info.innerHTML = `<span class="muted">${acc.bank} · ${acc.holder}</span><div class="account-num">${acc.number}</div>`;
       const copy = document.createElement('button');
       copy.type = 'button';
-      copy.className = 'btn';
+      copy.className = 'dlg-btn';
       copy.textContent = '복사';
       copy.addEventListener('click', () => copyText(acc.number, '계좌번호가 복사되었습니다.'));
       row.append(info, copy);
@@ -1033,7 +1068,9 @@ async function copyText(value, ok) {
     window.prompt('아래 내용을 복사해 주세요.', value);
   }
 }
-$('copyAddr').addEventListener('click', () => copyText(CONFIG.venue.address, '주소가 복사되었습니다.'));
+const copyAddress = () => copyText(CONFIG.venue.address, '주소가 복사되었습니다.');
+$('copyAddr').addEventListener('click', copyAddress);
+$('copyAddrEd').addEventListener('click', copyAddress);
 
 const shareUrl = sharePageUrl;
 const sharePayload = () => ({
@@ -1192,7 +1229,7 @@ $('viewer').querySelector('.viewer-stage').addEventListener('pointerdown', e => 
 $('viewer').querySelector('.viewer-stage').addEventListener('pointerup', e => {
   const dx = e.clientX - vx;
   if (Math.abs(dx) < 48) return;
-  viewIndex = (viewIndex + (dx < 0 ? 1 : -1) + gallery.length) % gallery.length;
+  viewIndex = (viewIndex + (dx < 0 ? 1 : -1) + viewerPhotos.length) % viewerPhotos.length;
   updateViewer();
 });
 

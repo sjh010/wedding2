@@ -156,6 +156,10 @@ p,h1,h2,h3,figure{margin:0}
 .sect-ko{font:500 var(--fs-title)/1.35 var(--sans);letter-spacing:-.01em;margin-top:8px;color:var(--text)}
 .sect-head--solo .sect-ko{display:none}
 .lead{font:400 var(--fs-sm)/1.6 var(--serif);letter-spacing:.02em;text-align:center;color:var(--text);font-variant-numeric:lining-nums;margin-top:-4px}
+.when-lines{text-align:center;margin:-4px 0 18px;line-height:1.65;word-break:keep-all}
+.when-lines p{margin:0;font:400 var(--fs-sm)/1.65 var(--sans);color:var(--text)}
+.when-lines p+p{margin-top:8px}
+[data-style=editorial] .when-lines p{font:400 15px/1.65 var(--sans);letter-spacing:0}
 .muted{color:var(--muted)}
 .body-ko{font-family:var(--ko);font-size:var(--fs-body);line-height:var(--lh);text-align:center;word-break:keep-all;color:var(--text)}
 .body-ko p+p{margin-top:.35em}
@@ -318,7 +322,10 @@ fieldset{border:0;margin:0 0 10px;padding:0}
         <p class="sect-en">Wedding Day</p>
         <h2 class="sect-ko" id="dayTitle">예식일</h2>
       </header>
-      <p class="lead" id="whenLine"></p>
+      <div class="when-lines" id="whenBlock">
+        <p id="whenDate"></p>
+        <p id="whenPlace"></p>
+      </div>
       <div class="cal">
         <p class="cal-month" id="calMonth"></p>
         <div class="cal-grid" id="calGrid" role="grid" aria-label="예식 달력"></div>
@@ -601,11 +608,15 @@ if (isEditorial()) {
   document.querySelector('#location .sect-ko').textContent = '오시는 길';
   document.querySelector('#rsvp .sect-ko').textContent = '참석 여부 전달';
   document.querySelector('#accounts .sect-ko').textContent = '마음 전하실 곳';
-  $('whenLine').textContent = `${koDate} ${koTime} ${CONFIG.venue.name} ${CONFIG.venue.hall}`;
+  $('whenDate').textContent = `${koDate} ${koTime}`;
+  $('whenPlace').hidden = false;
+  $('whenPlace').textContent = `${CONFIG.venue.name} ${CONFIG.venue.hall}`;
   $('edSign').textContent = `${CONFIG.groom} · ${CONFIG.bride} 드림`;
   document.querySelector('#accounts .sect-note').textContent = '';
 } else {
-  $('whenLine').textContent = whenLine;
+  $('whenDate').textContent = whenLine;
+  $('whenPlace').textContent = '';
+  $('whenPlace').hidden = true;
 }
 $('venueName').textContent = CONFIG.venue.name;
 $('venueHall').textContent = CONFIG.venue.hall;

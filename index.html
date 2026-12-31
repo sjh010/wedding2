@@ -138,6 +138,30 @@
 .ed-gallery__thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .ed-gallery__thumb[aria-selected="true"]{border-color:#000}
 .ed-gallery__count{margin:12px 0 0;text-align:center;font-size:12px;line-height:1;color:#707070}
+/* Editorial 전체화면 뷰어 */
+[data-style=editorial] .viewer{background:#0a0a0a;color:#fff;max-width:100%;width:100%;height:100dvh;border:0}
+[data-style=editorial] .viewer::backdrop{background:rgba(0,0,0,.9)}
+[data-style=editorial] .viewer-top{
+  position:relative;display:flex;justify-content:center;align-items:center;
+  padding:max(12px,env(safe-area-inset-top)) 52px 10px;min-height:52px;font-size:12px;color:#a3a3a3
+}
+[data-style=editorial] .viewer-top #viewerCount{font-variant-numeric:tabular-nums;letter-spacing:.06em}
+[data-style=editorial] .viewer-top .sheet-x{
+  position:absolute;right:14px;top:max(8px,env(safe-area-inset-top));width:36px;height:36px;margin:0;padding:0;
+  border:0;border-radius:50%;background:#fff;color:#111;font:300 24px/1 var(--sans);
+  display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+[data-style=editorial] .viewer-foot{display:none}
+[data-style=editorial] .viewer-stage{position:relative;padding:16px 12px 24px;touch-action:pan-y;min-height:0}
+[data-style=editorial] .viewer-stage img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+[data-style=editorial] .viewer-side{
+  position:absolute;top:50%;z-index:2;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;
+  background:#fff;color:#000;transform:translateY(-50%);cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 1px 6px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent
+}
+[data-style=editorial] .viewer-side svg{width:14px;height:14px;display:block}
+[data-style=editorial] .viewer-side--prev{left:14px}
+[data-style=editorial] .viewer-side--next{right:14px}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh)}
@@ -504,8 +528,16 @@ fieldset{border:0;margin:0 0 10px;padding:0}
 
 <dialog id="viewer" class="viewer" aria-label="사진 크게 보기">
   <div class="viewer-top"><span id="viewerCount" aria-live="polite"></span><button type="button" class="sheet-x" data-close aria-label="닫기">×</button></div>
-  <div class="viewer-stage"><img id="viewerImg" alt="" draggable="false"></div>
-  <div class="viewer-foot">
+  <div class="viewer-stage" id="viewerStage">
+    <button type="button" class="viewer-side viewer-side--prev editorial-only" id="viewerEdPrev" aria-label="이전 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <img id="viewerImg" alt="" draggable="false">
+    <button type="button" class="viewer-side viewer-side--next editorial-only" id="viewerEdNext" aria-label="다음 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <div class="viewer-foot tape-only">
     <button type="button" id="viewerPrev" aria-label="이전">‹</button>
     <button type="button" id="viewerNext" aria-label="다음">›</button>
   </div>
@@ -1292,23 +1324,61 @@ function openViewer(i) {
   updateViewer();
   openDlg(viewer);
 }
+const padViewerCount = n => String(n).padStart(2, '0');
 function updateViewer() {
   const p = viewerPhotos[viewIndex];
   $('viewerImg').src = p.src;
   $('viewerImg').alt = p.alt;
-  $('viewerCount').textContent = `${viewIndex + 1} / ${viewerPhotos.length}`;
+  if (document.documentElement.dataset.style === 'editorial') {
+    $('viewerCount').textContent = `${padViewerCount(viewIndex + 1)} / ${padViewerCount(viewerPhotos.length)}`;
+  } else {
+    $('viewerCount').textContent = `${viewIndex + 1} / ${viewerPhotos.length}`;
+  }
 }
-$('viewerPrev').addEventListener('click', () => { viewIndex = (viewIndex - 1 + viewerPhotos.length) % viewerPhotos.length; updateViewer(); });
-$('viewerNext').addEventListener('click', () => { viewIndex = (viewIndex + 1) % viewerPhotos.length; updateViewer(); });
-viewer.addEventListener('cancel', e => { e.preventDefault(); closeDlg(viewer); });
-let vx = 0;
-$('viewer').querySelector('.viewer-stage').addEventListener('pointerdown', e => { vx = e.clientX; });
-$('viewer').querySelector('.viewer-stage').addEventListener('pointerup', e => {
-  const dx = e.clientX - vx;
-  if (Math.abs(dx) < 48) return;
-  viewIndex = (viewIndex + (dx < 0 ? 1 : -1) + viewerPhotos.length) % viewerPhotos.length;
+const viewerStep = dir => {
+  viewIndex = (viewIndex + dir + viewerPhotos.length) % viewerPhotos.length;
   updateViewer();
-});
+};
+$('viewerPrev').addEventListener('click', () => viewerStep(-1));
+$('viewerNext').addEventListener('click', () => viewerStep(1));
+$('viewerEdPrev').addEventListener('click', () => viewerStep(-1));
+$('viewerEdNext').addEventListener('click', () => viewerStep(1));
+viewer.addEventListener('cancel', e => { e.preventDefault(); closeDlg(viewer); });
+if (isEditorial()) {
+  let viewerSwipe = null;
+  const vStage = $('viewerStage');
+  vStage.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    viewerSwipe = { x: t.clientX, y: t.clientY, axis: null };
+  }, { passive: true });
+  vStage.addEventListener('touchmove', e => {
+    if (!viewerSwipe || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - viewerSwipe.x;
+    const dy = t.clientY - viewerSwipe.y;
+    if (viewerSwipe.axis === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      viewerSwipe.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+    }
+    if (viewerSwipe.axis === 'x') e.preventDefault();
+  }, { passive: false });
+  vStage.addEventListener('touchend', e => {
+    if (!viewerSwipe) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - viewerSwipe.x;
+    if (viewerSwipe.axis === 'x' && Math.abs(dx) > 42) viewerStep(dx < 0 ? 1 : -1);
+    viewerSwipe = null;
+  }, { passive: true });
+} else {
+  let vx = 0;
+  $('viewerStage').addEventListener('pointerdown', e => { vx = e.clientX; });
+  $('viewerStage').addEventListener('pointerup', e => {
+    const dx = e.clientX - vx;
+    if (Math.abs(dx) < 48) return;
+    viewerStep(dx < 0 ? 1 : -1);
+  });
+}
 
 if (CONFIG.music) {
   const audio = $('audio'), music = $('music');

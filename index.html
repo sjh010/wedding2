@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-style="tape">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,7 +18,7 @@
 @font-face{font-family:Cormorant;src:url('assets/fonts/CormorantGaramond.woff2') format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:'Noto Serif KR';src:url('assets/fonts/NotoSerifKR.woff2') format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:'Noto Sans KR';src:url('assets/fonts/NotoSansKR.woff2') format('woff2');font-weight:400 700;font-display:swap}
-:root{
+:root,[data-style=tape]{
   --white:#fff;--gray-section:#eee;
   --bg:var(--white);--text:#222;--muted:#707070;--line:#ccc;
   --surface:var(--white);--cal-sun:#707070;
@@ -33,6 +33,40 @@
   --ko:'Noto Serif KR',Georgia,serif;--sans:'Noto Sans KR',system-ui,sans-serif;
   --shell:480px;
 }
+[data-style=editorial]{
+  --white:#fff;--gray-section:#fff;
+  --bg:var(--white);--text:#0a0a0a;--muted:#5c5c5c;--line:#e2e2e2;
+  --surface:var(--white);--cal-sun:#888;
+  --map-host-bg:#f3f3f3;--map-shield-end:#ffffffb3;
+  --g-cell-bg:#0d0d0d;--choice-checked-bg:#f5f5f5;--dialog-backdrop:#0a0a0a59;
+  --bg-cover:#fff;--bg-invitation:#fff;--bg-day:#fff;--bg-gallery:#0d0d0d;
+  --bg-location:#fff;--bg-rsvp:#fff;--bg-accounts:#fff;--bg-closing:#fff;
+  --sect-gap:72px;
+}
+.editorial-only{display:none}
+[data-style=editorial] .editorial-only{display:block}
+[data-style=editorial] .tape-only{display:none!important}
+[data-style=editorial] body::before{opacity:0}
+[data-style=editorial] .cover{padding-top:max(36px,env(safe-area-inset-top) + 20px)}
+[data-style=editorial] .cover-save{font:500 10px/1 var(--sans);letter-spacing:.38em;text-transform:uppercase;font-style:normal;margin-bottom:18px;color:var(--muted)}
+[data-style=editorial] .cover .taped{margin-bottom:4px}
+[data-style=editorial] .cover-line{margin:20px 0 6px;font:italic 400 17px/1.4 var(--serif);color:var(--text)}
+[data-style=editorial] .cover-date{margin-top:14px;font:400 12px/1.5 var(--sans);letter-spacing:.14em;font-style:normal;color:var(--muted)}
+[data-style=editorial] .cover-names{margin-top:10px;font:500 16px/1.5 var(--ko);letter-spacing:.02em;text-transform:none;color:var(--text)}
+[data-style=editorial] .cover-venue{margin-top:6px;font-size:13px;line-height:1.55;color:var(--muted)}
+[data-style=editorial] .sect-en{font-family:var(--serif);font-size:10px;letter-spacing:.32em;color:var(--muted)}
+[data-style=editorial] .sect-ko{font-family:var(--ko);font-weight:500;letter-spacing:-.02em}
+[data-style=editorial] #invitation .sect-ko.sr-only,[data-style=editorial] #gallery .sect-ko.sr-only{position:static;width:auto;height:auto;margin:8px 0 0;padding:0;overflow:visible;clip:auto;white-space:normal;font-size:19px;line-height:1.4;color:var(--text)}
+[data-style=editorial] #gallery .sect-en{color:#f2f2f2}
+[data-style=editorial] #gallery .sect-ko.sr-only{color:#f2f2f2}
+[data-style=editorial] .sect+.sect{border-top:1px solid var(--line)}
+[data-style=editorial] #gallery{border-top:0}
+[data-style=editorial] .rule{background:var(--text);max-width:48px;margin:28px auto}
+[data-style=editorial] .body-ko{font-size:14px;line-height:2}
+[data-style=editorial] .btn{border-color:var(--text);font-size:13px;letter-spacing:.03em}
+[data-style=editorial] .closing-sect .taped--sm{max-width:100%}
+[data-style=editorial] .closing-sect .taped-img{filter:grayscale(1)}
+[data-style=editorial] .lead{font-family:var(--sans);font-size:13px;letter-spacing:.06em}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh)}
@@ -176,11 +210,13 @@ fieldset{border:0;margin:0 0 10px;padding:0}
     <div class="content">
       <p class="cover-save">save the date</p>
       <figure class="taped">
-        <span class="tape-strip" aria-hidden="true"></span>
+        <span class="tape-strip tape-only" aria-hidden="true"></span>
         <img class="taped-img" id="coverImg" src="assets/images/couple-1070.webp" width="1350" height="1800" alt="" fetchpriority="high">
       </figure>
+      <p class="cover-line editorial-only" id="coverLine">We are getting married</p>
       <p class="cover-date"><time id="coverDate"></time></p>
       <p class="cover-names" id="coverNames"></p>
+      <p class="cover-venue editorial-only" id="coverVenue"></p>
     </div>
   </header>
 
@@ -284,7 +320,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
   <section class="sect closing-sect" id="closing">
     <div class="content">
       <figure class="taped taped--sm">
-        <span class="tape-strip" aria-hidden="true"></span>
+        <span class="tape-strip tape-only" aria-hidden="true"></span>
         <img class="taped-img" id="closeImg" src="assets/images/couple-0134.webp" width="1080" height="1440" alt="" loading="lazy" style="filter:grayscale(.15)">
       </figure>
       <h2>감사합니다</h2>
@@ -348,6 +384,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
 
 <script>
 const CONFIG = {
+  style: 'tape',
   groom: '소정환', bride: '김은솔',
   namesEn: { groom: 'SOJUNGHWAN', bride: 'KIMEUNSOL' },
   wedding: { start: '2027-06-19T16:00:00+09:00', durationMinutes: 60 },
@@ -409,6 +446,13 @@ const CONFIG = {
   shareUrl: 'https://sjh010.github.io/wedding2/'
 };
 
+(() => {
+  const styles = new Set(['tape', 'editorial']);
+  const q = new URLSearchParams(location.search).get('style');
+  const style = styles.has(q) ? q : (styles.has(CONFIG.style) ? CONFIG.style : 'tape');
+  document.documentElement.dataset.style = style;
+})();
+
 const $ = id => document.getElementById(id);
 const TZ = 'Asia/Seoul';
 const start = new Date(CONFIG.wedding.start);
@@ -441,9 +485,19 @@ $('coverImg').src = CONFIG.images.hero;
 $('coverImg').alt = heroAlt;
 $('closeImg').src = CONFIG.images.ending;
 $('closeImg').alt = heroAlt;
+const isEditorial = () => document.documentElement.dataset.style === 'editorial';
+const wdShort = new Intl.DateTimeFormat('en', { timeZone: TZ, weekday: 'short' }).format(start).toUpperCase();
 $('coverDate').dateTime = dateIso;
-$('coverDate').textContent = dateEn;
-$('coverNames').textContent = namesEn;
+if (isEditorial()) {
+  document.querySelector('.cover-save').textContent = 'The Wedding';
+  $('coverDate').textContent = `${y}. ${String(m).padStart(2, '0')}. ${String(d).padStart(2, '0')} ${wdShort}`;
+  $('coverNames').textContent = `${CONFIG.groom} · ${CONFIG.bride}`;
+  $('coverVenue').textContent = `${koTime} · ${CONFIG.venue.name} ${CONFIG.venue.hall}`;
+} else {
+  document.querySelector('.cover-save').textContent = 'save the date';
+  $('coverDate').textContent = dateEn;
+  $('coverNames').textContent = namesEn;
+}
 $('whenLine').textContent = whenLine;
 $('venueName').textContent = CONFIG.venue.name;
 $('venueHall').textContent = CONFIG.venue.hall;

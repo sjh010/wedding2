@@ -19,6 +19,8 @@ cd /Users/jeonghwanso/workspace/wedding2
 python3 -m http.server 8000
 ```
 
-`http://localhost:8000/`
+`http://localhost:8000/` · Editorial: `?style=editorial`
 
-개발 본체는 `wedding/wedding_v2/`와 동기화할 때 `index.html`의 `assets/` 경로를 유지하세요.
+**스타일:** `tape`(기본) · `editorial` — [MOID Editorial Mono](https://moid.co.kr/samples/editorial-mono) 참고. `CONFIG.style` 또는 `?style=editorial`로 비교.
+
+`wedding/wedding_v2/`는 로컬 개발용 복사본(`../assets/`).

@@ -565,7 +565,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
           <span class="ed-map-app__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="0" fill="#FEE500"/><path d="M12 5c-4.5 0-8 2.7-8 6.1 0 2.1 1.4 4 3.5 5.1L6 19l2.8-1.7c.7.2 1.5.3 2.3.3 4.5 0 8-2.7 8-6.2S16.5 5 12 5z" fill="#3C1E1E"/></svg></span>
           <span>카카오맵</span>
         </a>
-        <a class="ed-map-app" id="tmapEd" target="_blank" rel="noopener noreferrer">
+        <a class="ed-map-app" id="tmapEd" rel="noopener noreferrer">
           <span class="ed-map-app__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20L20 4v16H4z" fill="#E53935"/></svg></span>
           <span>티맵</span>
         </a>
@@ -957,26 +957,37 @@ $('dirLink').href = kakaoPlaceLink;
 $('naver').href = CONFIG.venue.naverPlaceId
   ? `https://map.naver.com/p/entry/place/${enc(CONFIG.venue.naverPlaceId)}`
   : `https://map.naver.com/p/search/${enc(CONFIG.venue.address)}`;
-const tmapRoute = `tmap://route?goalname=${enc(CONFIG.venue.name)}&goallat=${lat}&goallon=${lng}`;
-$('tmap').href = tmapRoute;
-$('tmap').addEventListener('click', e => {
-  if (!/Android|iPhone|iPad/i.test(navigator.userAgent)) {
-    e.preventDefault();
-    window.open(`https://www.tmap.co.kr/`, '_blank', 'noopener');
-    toast('티맵에서 예식장을 검색해 주세요.');
+function buildTmapRouteUrl() {
+  const goal = enc(CONFIG.venue.name);
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    return `tmap://route?rGoName=${goal}&rGoX=${lng}&rGoY=${lat}`;
   }
-});
+  if (/Android/i.test(ua)) {
+    return `tmap://route?referrer=${enc('com.skt.Tmap')}&goalname=${goal}&goalx=${lng}&goaly=${lat}`;
+  }
+  return '';
+}
+function bindTmapLink(el) {
+  const openTmap = e => {
+    const url = buildTmapRouteUrl();
+    if (!url) {
+      e.preventDefault();
+      window.open('https://www.tmap.co.kr/', '_blank', 'noopener');
+      toast('티맵 앱에서 예식장을 검색해 주세요.');
+      return;
+    }
+    e.preventDefault();
+    window.location.href = url;
+  };
+  el.href = buildTmapRouteUrl() || 'https://www.tmap.co.kr/';
+  el.addEventListener('click', openTmap);
+}
+bindTmapLink($('tmap'));
 const naverMapUrl = $('naver').href;
 $('naverEd').href = naverMapUrl;
 $('kakaoEd').href = kakaoPlaceLink;
-$('tmapEd').href = tmapRoute;
-$('tmapEd').addEventListener('click', e => {
-  if (!/Android|iPhone|iPad/i.test(navigator.userAgent)) {
-    e.preventDefault();
-    window.open('https://www.tmap.co.kr/', '_blank', 'noopener');
-    toast('티맵에서 예식장을 검색해 주세요.');
-  }
-});
+bindTmapLink($('tmapEd'));
 
 let kakaoMapInstance = null;
 let mapSdkPromise = null;

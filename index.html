@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
 <meta property="og:title" content="소정환 ♥ 김은솔 결혼합니다">
-<meta property="og:description" content="">
-<meta property="og:image" content="">
-<meta property="og:url" content="">
+<meta property="og:description" content="2027년 6월 19일 토요일 오후 4:00 · 제이오스티엘 티파니홀 · 2층">
+<meta property="og:image" content="https://sjh010.github.io/wedding2/assets/images/couple-share.jpg">
+<meta property="og:url" content="https://sjh010.github.io/wedding2/">
+<meta property="og:site_name" content="청첩장">
 <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg">
 <title>소정환 &amp; 김은솔 결혼합니다</title>
 <link rel="preload" as="image" href="assets/images/couple-1070.webp">
@@ -787,13 +787,31 @@ const sharePayload = () => ({
   image: absAsset('assets/images/couple-share.jpg')
 });
 $('linkBtn').addEventListener('click', () => copyText(shareUrl(), '링크가 복사되었습니다.'));
-$('shareBtn').addEventListener('click', async () => {
-  const { title, text, url, image } = sharePayload();
-  if (CONFIG.kakaoJsKey && window.Kakao?.Share) {
+const kakaoReady = () => {
+  if (!CONFIG.kakaoJsKey || !window.Kakao?.Share) return false;
   if (!window.Kakao.isInitialized?.()) {
     try { window.Kakao.init(CONFIG.kakaoJsKey); } catch (e) { console.warn('Kakao init', e); }
   }
-  if (window.Kakao.isInitialized?.()) {
+  return !!window.Kakao.isInitialized?.();
+};
+const kakaoLink = url => ({ mobileWebUrl: url, webUrl: url });
+$('shareBtn').addEventListener('click', async () => {
+  const { title, text, url, image } = sharePayload();
+  if (kakaoReady()) {
+    if (window.Kakao.Share.sendScrap) {
+      try {
+        await window.Kakao.Share.sendScrap({ requestUrl: url });
+        return;
+      } catch (e) { console.warn('Kakao sendScrap', e); }
+    }
+    try {
+      await window.Kakao.Share.sendDefault({
+        objectType: 'text',
+        text: `${title}\n${koDate} ${koTime}\n${url}`,
+        link: kakaoLink(url)
+      });
+      return;
+    } catch (e) { console.warn('Kakao text share', e); }
     try {
       await window.Kakao.Share.sendDefault({
         objectType: 'feed',
@@ -801,13 +819,12 @@ $('shareBtn').addEventListener('click', async () => {
           title,
           description: `${koDate} ${koTime} · ${CONFIG.venue.name}`,
           imageUrl: image,
-          link: { mobileWebUrl: url, webUrl: url }
+          link: kakaoLink(url)
         },
-        buttons: [{ title: '청첩장 보기', link: { mobileWebUrl: url, webUrl: url } }]
+        buttons: [{ title: '청첩장 보기', link: kakaoLink(url) }]
       });
       return;
-    } catch (e) { console.warn('Kakao share', e); }
-  }
+    } catch (e) { console.warn('Kakao feed share', e); }
   }
   if (navigator.share) {
     try {
@@ -815,7 +832,7 @@ $('shareBtn').addEventListener('click', async () => {
       return;
     } catch (e) { if (e.name === 'AbortError') return; }
   }
-  copyText(`${text}`, '링크와 안내 문구가 복사되었습니다. 채팅창에 붙여넣어 주세요.');
+  copyText(text, '링크가 포함된 문구가 복사되었습니다. 채팅창에 붙여넣어 주세요.');
 });
 if (CONFIG.kakaoJsKey) {
   const sdk = document.createElement('script');

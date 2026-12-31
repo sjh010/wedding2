@@ -18,6 +18,7 @@
 @font-face{font-family:Cormorant;src:url('assets/fonts/CormorantGaramond.woff2') format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:'Noto Serif KR';src:url('assets/fonts/NotoSerifKR.woff2') format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:'Noto Sans KR';src:url('assets/fonts/NotoSansKR.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Playfair Display';src:url('assets/fonts/PlayfairDisplay-latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
 :root,[data-style=tape]{
   --white:#fff;--gray-section:#eee;
   --bg:var(--white);--text:#222;--muted:#707070;--line:#ccc;
@@ -34,39 +35,63 @@
   --shell:480px;
 }
 [data-style=editorial]{
-  --white:#fff;--gray-section:#fff;
-  --bg:var(--white);--text:#0a0a0a;--muted:#5c5c5c;--line:#e2e2e2;
+  --white:#fff;--gray-section:#f5f5f5;
+  --bg:var(--white);--text:#1f1d1b;--muted:#646464;--line:#e8e8e8;
   --surface:var(--white);--cal-sun:#888;
-  --map-host-bg:#f3f3f3;--map-shield-end:#ffffffb3;
-  --g-cell-bg:#0d0d0d;--choice-checked-bg:#f5f5f5;--dialog-backdrop:#0a0a0a59;
-  --bg-cover:#fff;--bg-invitation:#fff;--bg-day:#fff;--bg-gallery:#0d0d0d;
-  --bg-location:#fff;--bg-rsvp:#fff;--bg-accounts:#fff;--bg-closing:#fff;
-  --sect-gap:72px;
+  --map-host-bg:#ececec;--map-shield-end:#ffffffb3;
+  --g-cell-bg:#e8e8e8;--choice-checked-bg:#f5f5f5;--dialog-backdrop:#1f1d1b59;
+  --bg-cover:#000;--bg-invitation:#fff;--bg-day:#f5f5f5;--bg-gallery:#f5f5f5;
+  --bg-location:#f5f5f5;--bg-rsvp:#fff;--bg-accounts:#f5f5f5;--bg-closing:#fff;--bg-profiles:#fff;
+  --display:'Playfair Display',Cormorant,Georgia,serif;
+  --sect-y:40px;--px:20px;--sect-gap:0;--sect-bridge:0;--content:100%;
+  --fs-body:15px;--fs-title:20px;--lh:1.85;
 }
 .editorial-only{display:none}
 [data-style=editorial] .editorial-only{display:block}
 [data-style=editorial] .tape-only{display:none!important}
 [data-style=editorial] body::before{opacity:0}
-[data-style=editorial] .cover{padding-top:max(36px,env(safe-area-inset-top) + 20px)}
-[data-style=editorial] .cover-save{font:500 10px/1 var(--sans);letter-spacing:.38em;text-transform:uppercase;font-style:normal;margin-bottom:18px;color:var(--muted)}
-[data-style=editorial] .cover .taped{margin-bottom:4px}
-[data-style=editorial] .cover-line{margin:20px 0 6px;font:italic 400 17px/1.4 var(--serif);color:var(--text)}
-[data-style=editorial] .cover-date{margin-top:14px;font:400 12px/1.5 var(--sans);letter-spacing:.14em;font-style:normal;color:var(--muted)}
-[data-style=editorial] .cover-names{margin-top:10px;font:500 16px/1.5 var(--ko);letter-spacing:.02em;text-transform:none;color:var(--text)}
-[data-style=editorial] .cover-venue{margin-top:6px;font-size:13px;line-height:1.55;color:var(--muted)}
-[data-style=editorial] .sect-en{font-family:var(--serif);font-size:10px;letter-spacing:.32em;color:var(--muted)}
-[data-style=editorial] .sect-ko{font-family:var(--ko);font-weight:500;letter-spacing:-.02em}
-[data-style=editorial] #invitation .sect-ko.sr-only,[data-style=editorial] #gallery .sect-ko.sr-only{position:static;width:auto;height:auto;margin:8px 0 0;padding:0;overflow:visible;clip:auto;white-space:normal;font-size:19px;line-height:1.4;color:var(--text)}
-[data-style=editorial] #gallery .sect-en{color:#f2f2f2}
-[data-style=editorial] #gallery .sect-ko.sr-only{color:#f2f2f2}
-[data-style=editorial] .sect+.sect{border-top:1px solid var(--line)}
-[data-style=editorial] #gallery{border-top:0}
-[data-style=editorial] .rule{background:var(--text);max-width:48px;margin:28px auto}
-[data-style=editorial] .body-ko{font-size:14px;line-height:2}
-[data-style=editorial] .btn{border-color:var(--text);font-size:13px;letter-spacing:.03em}
-[data-style=editorial] .closing-sect .taped--sm{max-width:100%}
-[data-style=editorial] .closing-sect .taped-img{filter:grayscale(1)}
-[data-style=editorial] .lead{font-family:var(--sans);font-size:13px;letter-spacing:.06em}
+[data-style=editorial] .cover{padding:0;background:#000}
+[data-style=editorial] .sect+.sect{padding-top:var(--sect-y);border-top:0}
+[data-style=editorial] #invitation{padding-top:var(--sect-y)}
+[data-style=editorial] .sect-en{display:none}
+[data-style=editorial] .sect-head{margin-bottom:0}
+[data-style=editorial] .sect-head .sect-ko,[data-style=editorial] .sect-head--solo .sect-ko{
+  display:block;margin:0 0 20px;font:600 var(--fs-title)/1.35 var(--sans);letter-spacing:-.02em;color:var(--text)
+}
+[data-style=editorial] .sect-ko.sr-only{
+  position:static;width:auto;height:auto;margin:0 0 20px;padding:0;overflow:visible;clip:auto;white-space:normal;
+  font:600 var(--fs-title)/1.35 var(--sans);letter-spacing:-.02em;color:var(--text)
+}
+[data-style=editorial] #invitation .rule,[data-style=editorial] #invitation .family{display:none}
+[data-style=editorial] .body-ko{font-family:var(--sans);font-size:15px;line-height:1.85;text-align:center;color:#333}
+[data-style=editorial] .lead{font:400 15px/1.65 var(--sans);letter-spacing:0;text-align:center;color:var(--text);margin:0 0 18px}
+[data-style=editorial] .btn{border-radius:0;border-color:#d4d4d4;font-size:14px;font-weight:500;background:#fff}
+[data-style=editorial] .btn[aria-expanded="true"]{border-color:var(--text);background:#fafafa}
+[data-style=editorial] .sect-note{font-size:14px;line-height:1.75;margin:0 0 18px}
+[data-style=editorial] .closing-sect .taped--sm{display:none}
+[data-style=editorial] .closing-sect h2{font-size:20px;font-weight:600;margin-bottom:16px}
+[data-style=editorial] .ed-sign{margin-top:20px;font-weight:600;font-size:15px}
+[data-style=editorial] .transport dt{font-weight:500}
+#profiles{background:var(--bg-profiles)}
+.ed-hero{position:relative;min-height:min(680px,max(520px,92vh));color:#fff;overflow:hidden}
+.ed-hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:grayscale(1)}
+.ed-hero__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.58));pointer-events:none}
+.ed-hero__inner{position:relative;z-index:1;min-height:inherit;display:flex;flex-direction:column;justify-content:space-between;padding:max(28px,env(safe-area-inset-top) + 20px) 28px 28px}
+.ed-hero__top{display:flex;justify-content:space-between;align-items:flex-start;font:500 11px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase}
+.ed-hero__display{margin:18vh 0 0;font:400 clamp(34px,10.5vw,44px)/.95 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.ed-hero__line{height:1px;background:rgba(255,255,255,.5);margin:28px 0 16px;border:0}
+.ed-hero__bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.ed-hero__names{margin:0;font:700 18px/1.35 var(--sans);flex:1}
+.ed-hero__meta{margin:0;text-align:right;font:400 12px/1.55 var(--sans)}
+.ed-hero__meta p{margin:0}
+.profile-grid{display:grid;gap:32px}
+.profile-card h3{font:600 15px/1.4 var(--sans);margin:0 0 14px;color:var(--text)}
+.profile-rows{font-size:14px;line-height:1.7;color:#333}
+.profile-row{display:grid;grid-template-columns:5.2em 1fr;gap:8px;margin-bottom:8px}
+.profile-row dt{color:var(--muted);font-weight:400}
+.profile-row dd{margin:0}
+.profile-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.profile-tags span{font-size:12px;padding:5px 10px;border:1px solid var(--line);color:var(--muted)}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh)}
@@ -207,16 +232,35 @@ fieldset{border:0;margin:0 0 10px;padding:0}
 <body>
 <div class="page">
   <header class="cover" id="top">
-    <div class="content">
-      <p class="cover-save">save the date</p>
-      <figure class="taped">
-        <span class="tape-strip tape-only" aria-hidden="true"></span>
-        <img class="taped-img" id="coverImg" src="assets/images/couple-1070.webp" width="1350" height="1800" alt="" fetchpriority="high">
-      </figure>
-      <p class="cover-line editorial-only" id="coverLine">We are getting married</p>
-      <p class="cover-date"><time id="coverDate"></time></p>
-      <p class="cover-names" id="coverNames"></p>
-      <p class="cover-venue editorial-only" id="coverVenue"></p>
+    <div class="tape-cover tape-only">
+      <div class="content">
+        <p class="cover-save">save the date</p>
+        <figure class="taped">
+          <span class="tape-strip" aria-hidden="true"></span>
+          <img class="taped-img" id="coverImg" src="assets/images/couple-1070.webp" width="1350" height="1800" alt="" fetchpriority="high">
+        </figure>
+        <p class="cover-date"><time id="coverDate"></time></p>
+        <p class="cover-names" id="coverNames"></p>
+      </div>
+    </div>
+    <div class="ed-hero editorial-only" aria-label="메인">
+      <img class="ed-hero__img" id="edCoverImg" width="1350" height="1800" alt="" fetchpriority="high">
+      <div class="ed-hero__shade" aria-hidden="true"></div>
+      <div class="ed-hero__inner">
+        <div class="ed-hero__top">
+          <span>The Wedding</span>
+          <span id="edCoverMmdd" aria-hidden="true"></span>
+        </div>
+        <p class="ed-hero__display">We are<br>getting<br>married</p>
+        <hr class="ed-hero__line" aria-hidden="true">
+        <div class="ed-hero__bottom">
+          <p class="ed-hero__names" id="edCoverNames"></p>
+          <div class="ed-hero__meta">
+            <p id="edCoverWhen"></p>
+            <p id="edCoverPlace"></p>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -246,6 +290,15 @@ fieldset{border:0;margin:0 0 10px;padding:0}
       </div>
       <p class="dday" id="dday" aria-live="polite"></p>
       <div class="btn-row"><button type="button" class="btn" id="calAdd">내 일정에 추가</button></div>
+    </div>
+  </section>
+
+  <section class="sect editorial-only" id="profiles" aria-labelledby="profilesTitle">
+    <div class="content">
+      <header class="sect-head">
+        <h2 class="sect-ko" id="profilesTitle">신랑 신부 소개</h2>
+      </header>
+      <div class="profile-grid" id="profileGrid"></div>
     </div>
   </section>
 
@@ -325,6 +378,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
       </figure>
       <h2>감사합니다</h2>
       <div class="body-ko" id="closingText"></div>
+      <p class="body-ko ed-sign editorial-only" id="edSign"></p>
       <div class="closing-actions">
         <div class="btn-row" style="margin-top:0">
           <button type="button" class="btn" id="shareBtn">공유하기</button>
@@ -483,25 +537,37 @@ document.querySelector('[property="og:url"]').content = sharePageUrl();
 const heroAlt = `${CONFIG.groom}와 ${CONFIG.bride}`;
 $('coverImg').src = CONFIG.images.hero;
 $('coverImg').alt = heroAlt;
+$('edCoverImg').src = CONFIG.images.hero;
+$('edCoverImg').alt = heroAlt;
 $('closeImg').src = CONFIG.images.ending;
 $('closeImg').alt = heroAlt;
 const isEditorial = () => document.documentElement.dataset.style === 'editorial';
 const wdShort = new Intl.DateTimeFormat('en', { timeZone: TZ, weekday: 'short' }).format(start).toUpperCase();
+const mmdd = `${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')}`;
 $('coverDate').dateTime = dateIso;
+document.querySelector('.cover-save').textContent = 'save the date';
+$('coverDate').textContent = dateEn;
+$('coverNames').textContent = namesEn;
 if (isEditorial()) {
-  document.querySelector('.cover-save').textContent = 'The Wedding';
-  $('coverDate').textContent = `${y}. ${String(m).padStart(2, '0')}. ${String(d).padStart(2, '0')} ${wdShort}`;
-  $('coverNames').textContent = `${CONFIG.groom} · ${CONFIG.bride}`;
-  $('coverVenue').textContent = `${koTime} · ${CONFIG.venue.name} ${CONFIG.venue.hall}`;
+  $('edCoverMmdd').textContent = mmdd;
+  $('edCoverNames').textContent = `${CONFIG.groom} · ${CONFIG.bride}`;
+  $('edCoverWhen').textContent = `${y}. ${String(m).padStart(2, '0')}. ${String(d).padStart(2, '0')} ${wdShort}`;
+  $('edCoverPlace').textContent = `${CONFIG.venue.name} ${CONFIG.venue.hall}`;
+  document.querySelector('#invitation .sect-ko').textContent = '소중한 분들을 초대합니다';
+  $('dayTitle').textContent = '예식 안내';
+  document.querySelector('#gallery .sect-ko').textContent = '갤러리';
+  document.querySelector('#location .sect-ko').textContent = '오시는 길';
+  document.querySelector('#rsvp .sect-ko').textContent = '참석 여부 전달';
+  document.querySelector('#accounts .sect-ko').textContent = '마음 전하실 곳';
+  $('whenLine').textContent = `${koDate} ${koTime} ${CONFIG.venue.name} ${CONFIG.venue.hall}`;
+  $('edSign').textContent = `${CONFIG.groom} · ${CONFIG.bride} 드림`;
+  document.querySelector('#accounts .sect-note').textContent = '';
 } else {
-  document.querySelector('.cover-save').textContent = 'save the date';
-  $('coverDate').textContent = dateEn;
-  $('coverNames').textContent = namesEn;
+  $('whenLine').textContent = whenLine;
 }
-$('whenLine').textContent = whenLine;
 $('venueName').textContent = CONFIG.venue.name;
 $('venueHall').textContent = CONFIG.venue.hall;
-$('venueAddress').textContent = CONFIG.venue.address;
+$('venueAddress').textContent = isEditorial() ? `📍 ${CONFIG.venue.address}` : CONFIG.venue.address;
 $('rsvpNote').textContent = CONFIG.rsvpNote;
 $('greeting').innerHTML = CONFIG.greeting.map(line => `<p>${line}</p>`).join('');
 $('closingText').innerHTML = CONFIG.closing.map(line => `<p>${line}</p>`).join('');
@@ -522,6 +588,31 @@ CONFIG.family.forEach(f => {
   familyEl.append(parents, relEl, nameEl);
 });
 
+if (isEditorial()) {
+  const profileMeta = CONFIG.profiles || {};
+  const grid = $('profileGrid');
+  const mkCard = (side, name, fam) => {
+    const card = document.createElement('article');
+    card.className = 'profile-card';
+    const role = side === '신랑' ? '신랑' : '신부';
+    const rel = side === '신랑' ? '장남' : '장녀';
+    const extra = profileMeta[side === '신랑' ? 'groom' : 'bride'] || {};
+    const birth = extra.birth ? `<div class="profile-row"><dt>생년월일</dt><dd>${extra.birth}</dd></div>` : '';
+    const tags = (extra.tags || []).map(t => `<span>${t}</span>`).join('');
+    card.innerHTML = `<h3>${role} ${name}</h3>
+      <dl class="profile-rows">
+        ${birth}
+        <div class="profile-row"><dt>가족관계</dt><dd>${fam.father} · ${fam.mother} ${rel}</dd></div>
+      </dl>${tags ? `<div class="profile-tags">${tags}</div>` : ''}`;
+    return card;
+  };
+  CONFIG.family.forEach(f => {
+    const name = f.side === '신랑' ? CONFIG.groom : CONFIG.bride;
+    grid.append(mkCard(f.side, name, f));
+  });
+}
+
+const transportIcon = { '지하철': '🚉', '버스': '🚌', '주차': '🅿️' };
 $('contactList').replaceChildren(...CONFIG.contacts.map(c => {
   const row = document.createElement('div');
   row.className = 'contact-line';
@@ -692,7 +783,8 @@ if ('IntersectionObserver' in window) {
 
 Object.entries(CONFIG.venue.transport).forEach(([name, text]) => {
   const dt = document.createElement('dt');
-  dt.textContent = name;
+  const icon = isEditorial() ? (transportIcon[name] || '📍') : '';
+  dt.textContent = icon ? `${icon} ${name}` : name;
   const dd = document.createElement('dd');
   dd.textContent = text;
   $('transport').append(dt, dd);
@@ -784,8 +876,8 @@ Object.keys(CONFIG.accounts).forEach(key => {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn';
-  const who = key.startsWith('신랑') ? `신랑 ${CONFIG.groom}` : `신부 ${CONFIG.bride}`;
-  btn.textContent = `${who} 측`;
+  const who = key.startsWith('신랑') ? '신랑' : '신부';
+  btn.textContent = isEditorial() ? `${who}측 마음 전하실 곳` : `${who} ${key.startsWith('신랑') ? CONFIG.groom : CONFIG.bride} 측`;
   btn.setAttribute('aria-expanded', 'false');
   btn.addEventListener('click', () => {
     const open = openAccountKey === key;

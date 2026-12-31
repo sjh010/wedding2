@@ -796,37 +796,60 @@ const kakaoReady = () => {
 };
 const kakaoLink = url => ({ mobileWebUrl: url, webUrl: url });
 const isKakao4002 = e => e?.code === 4002 || e?.error_code === 4002 || /4002/.test(String(e?.message || e));
+const inKakaoTalk = /KAKAOTALK/i.test(navigator.userAgent);
+/** 카카오 채팅에 붙여넣으면 URL 줄이 링크 미리보기로 잡힘 */
+const kakaoPasteText = () => {
+  const { title, url } = sharePayload();
+  return `${title}\n${koDate} ${koTime}\n\n${url}`;
+};
 $('shareBtn').addEventListener('click', async () => {
-  const { title, text, url, image } = sharePayload();
+  const { title, url, image } = sharePayload();
+  const desc = `${koDate} ${koTime} · ${CONFIG.venue.name}`;
   if (kakaoReady()) {
+    if (window.Kakao.Share.sendScrap) {
+      try {
+        await window.Kakao.Share.sendScrap({ requestUrl: url });
+        toast('채팅방을 고르면 링크 미리보기가 붙습니다.');
+        return;
+      } catch (e) {
+        console.warn('Kakao sendScrap', e);
+        if (isKakao4002(e)) {
+          toast('제품 링크 웹 도메인에 https://sjh010.github.io 등록이 필요합니다.');
+        }
+      }
+    }
     try {
       await window.Kakao.Share.sendDefault({
         objectType: 'feed',
         content: {
           title,
-          description: `${koDate} ${koTime} · ${CONFIG.venue.name}`,
+          description: `${desc}\n${url}`,
           imageUrl: image,
           link: kakaoLink(url)
         },
         buttons: [{ title: '청첩장 보기', link: kakaoLink(url) }]
       });
+      toast('채팅방을 고른 뒤 카드의 「청첩장 보기」 또는 제목을 눌러 주세요.');
       return;
     } catch (e) {
       console.warn('Kakao feed share', e);
       if (isKakao4002(e)) {
-        toast('카카오 4002: JS SDK 도메인과 제품 링크 웹 도메인에 https://sjh010.github.io 를 등록해 주세요.');
-        copyText(text, '공유 설정 전까지 아래 문구를 붙여넣어 주세요.');
-        return;
+        toast('JS SDK·제품 링크에 https://sjh010.github.io 등록을 확인해 주세요.');
       }
     }
   }
+  if (inKakaoTalk) {
+    copyText(kakaoPasteText(), '복사됐습니다. 카카오톡 입력창에 붙여넣으면 링크가 걸립니다.');
+    return;
+  }
+  const pasteTextBody = kakaoPasteText();
   if (navigator.share) {
     try {
-      await navigator.share({ title, text, url });
+      await navigator.share({ title, text: pasteTextBody });
       return;
     } catch (e) { if (e.name === 'AbortError') return; }
   }
-  copyText(text, '링크가 포함된 문구가 복사되었습니다. 채팅창에 붙여넣어 주세요.');
+  copyText(pasteTextBody, '문구가 복사됐습니다. 카카오톡에 붙여넣어 주세요.');
 });
 if (CONFIG.kakaoJsKey) {
   const sdk = document.createElement('script');

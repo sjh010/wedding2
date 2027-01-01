@@ -530,6 +530,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--text);color:var(--surface);padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;max-width:92%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .music{position:fixed;right:max(10px,calc((100vw - var(--shell))/2 + 10px));bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;background:var(--surface);border:1px solid var(--line);border-radius:50%;font-size:15px}
+[data-style=editorial] .music[aria-pressed="true"]{background:#222;color:#fff;border-color:#222}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
   [data-style=editorial] .ed-scroll-reveal{opacity:1;transform:none}
@@ -810,8 +811,8 @@ fieldset{border:0;margin:0 0 10px;padding:0}
   </div>
 </dialog>
 
-<button type="button" class="music" id="music" aria-label="배경음악 재생" hidden>♫</button>
-<audio id="audio" preload="none" hidden></audio>
+<button type="button" class="music" id="music" aria-label="배경음악 재생" aria-pressed="false" hidden>♫</button>
+<audio id="audio" preload="none" loop hidden></audio>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
 <script>
@@ -878,7 +879,7 @@ const CONFIG = {
       { src: 'assets/images/couple-2002.webp', alt: '모자를 쓰고 나란히 앉아 찍은 셀카', width: 1080, height: 1440 }
     ]
   },
-  music: '',
+  music: 'assets/audio/wedding-bgm.mp3',
   kakaoJsKey: '78d3d63c91f699a4fb806858883a9560',
   kakaoMapJsKey: '78d3d63c91f699a4fb806858883a9560',
   shareUrl: 'https://sjh010.github.io/wedding2/'
@@ -1917,13 +1918,23 @@ if (!isEditorial()) {
 if (CONFIG.music) {
   const audio = $('audio'), music = $('music');
   audio.src = CONFIG.music;
-  audio.addEventListener('loadedmetadata', () => { music.hidden = false; }, { once: true });
+  audio.volume = 0.45;
+  music.hidden = false;
   audio.addEventListener('error', () => { music.hidden = true; });
+  audio.addEventListener('play', () => {
+    music.setAttribute('aria-pressed', 'true');
+    music.setAttribute('aria-label', '배경음악 일시정지');
+    music.textContent = 'Ⅱ';
+  });
+  audio.addEventListener('pause', () => {
+    music.setAttribute('aria-pressed', 'false');
+    music.setAttribute('aria-label', '배경음악 재생');
+    music.textContent = '♫';
+  });
   music.addEventListener('click', () => {
     if (audio.paused) audio.play().catch(() => toast('음악을 재생할 수 없습니다.'));
     else audio.pause();
   });
-  audio.load();
 }
 
 document.querySelectorAll('img').forEach(img => {

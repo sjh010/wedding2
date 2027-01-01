@@ -531,6 +531,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .music{position:fixed;right:max(10px,calc((100vw - var(--shell))/2 + 10px));top:calc(56px + env(safe-area-inset-top));z-index:5;width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;border:0}
 .music span{width:34px;height:34px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:50%;font-size:13px}
+.music[aria-pressed="false"] span{padding-left:2px}
 [data-style=editorial] .music[aria-pressed="true"] span{background:#222;color:#fff;border-color:#222}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -812,7 +813,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
   </div>
 </dialog>
 
-<button type="button" class="music" id="music" aria-label="배경음악 재생" aria-pressed="false" hidden><span aria-hidden="true">♫</span></button>
+<button type="button" class="music" id="music" aria-label="배경음악 재생" aria-pressed="false" hidden><span aria-hidden="true">▶</span></button>
 <audio id="audio" preload="none" loop hidden></audio>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
@@ -1919,7 +1920,6 @@ if (!isEditorial()) {
 if (CONFIG.music) {
   const audio = $('audio'), music = $('music');
   const musicIcon = music.querySelector('span');
-  let musicTouched = false;
   audio.src = CONFIG.music;
   audio.volume = 0.45;
   music.hidden = false;
@@ -1932,16 +1932,12 @@ if (CONFIG.music) {
   audio.addEventListener('pause', () => {
     music.setAttribute('aria-pressed', 'false');
     music.setAttribute('aria-label', '배경음악 재생');
-    musicIcon.textContent = '♫';
+    musicIcon.textContent = '▶';
   });
   music.addEventListener('click', () => {
-    musicTouched = true;
     if (audio.paused) audio.play().catch(() => toast('음악을 재생할 수 없습니다.'));
     else audio.pause();
   });
-  setTimeout(() => {
-    if (!musicTouched && document.visibilityState === 'visible') audio.play().catch(() => {});
-  }, 2000);
 }
 
 document.querySelectorAll('img').forEach(img => {

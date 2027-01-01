@@ -72,6 +72,10 @@
   font:600 var(--fs-title)/1.35 var(--sans);letter-spacing:-.02em;color:var(--text)
 }
 [data-style=editorial] #invitation .rule,[data-style=editorial] #invitation .family{display:none}
+[data-style=editorial] #profiles{display:none}
+[data-style=editorial] .family-intro{margin:8px 0 14px;font:400 14px/1.75 var(--sans);text-align:center;color:#333}
+[data-style=editorial] .family-intro p{margin:0 0 8px}
+[data-style=editorial] .family-intro p:last-child{margin-bottom:0}
 [data-style=editorial] .body-ko{font-family:var(--sans);font-size:15px;line-height:1.85;text-align:center;color:#333}
 [data-style=editorial] .lead{font:400 15px/1.65 var(--sans);letter-spacing:0;text-align:center;color:var(--text);margin:0 0 18px}
 [data-style=editorial] .btn{border-radius:0;border-color:#d4d4d4;font-size:14px;font-weight:500;background:#fff}
@@ -546,6 +550,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
       <div class="body-ko" id="greeting"></div>
       <hr class="rule">
       <div class="family" id="family"></div>
+      <div class="family-intro editorial-only" id="familyIntro"></div>
       <p style="text-align:center"><button type="button" class="text-link" id="contactBtn">연락처 보기</button></p>
     </div>
   </section>
@@ -933,27 +938,13 @@ CONFIG.family.forEach(f => {
 });
 
 if (isEditorial()) {
-  const profileMeta = CONFIG.profiles || {};
-  const grid = $('profileGrid');
-  const mkCard = (side, name, fam) => {
-    const card = document.createElement('article');
-    card.className = 'profile-card';
-    const role = side === '신랑' ? '신랑' : '신부';
-    const rel = side === '신랑' ? '장남' : '장녀';
-    const extra = profileMeta[side === '신랑' ? 'groom' : 'bride'] || {};
-    const birth = extra.birth ? `<div class="profile-row"><dt>생년월일</dt><dd>${extra.birth}</dd></div>` : '';
-    const tags = (extra.tags || []).map(t => `<span>${t}</span>`).join('');
-    const photoSrc = extra.photo || (side === '신랑' ? CONFIG.images.hero : CONFIG.images.ending);
-    card.innerHTML = `<div class="profile-photo"><img src="${photoSrc}" alt=""></div><h3>${role} ${name}</h3>
-      <dl class="profile-rows">
-        ${birth}
-        <div class="profile-row"><dt>가족관계</dt><dd>${fam.father} · ${fam.mother} ${rel}</dd></div>
-      </dl>${tags ? `<div class="profile-tags">${tags}</div>` : ''}`;
-    return card;
-  };
+  const intro = $('familyIntro');
   CONFIG.family.forEach(f => {
+    const rel = f.side === '신랑' ? '아들' : '딸';
     const name = f.side === '신랑' ? CONFIG.groom : CONFIG.bride;
-    grid.append(mkCard(f.side, name, f));
+    const p = document.createElement('p');
+    p.textContent = `${f.father} · ${f.mother} 의 ${rel} ${name}`;
+    intro.append(p);
   });
 }
 
@@ -1836,14 +1827,16 @@ viewer.addEventListener('close', () => { resetViewerZoom(); });
 
   viewerStageEl.addEventListener('touchend', e => {
     if (e.touches.length < 2) pinch = null;
-    if (pan && e.touches.length === 0) pan = null;
-    if (viewerZoom.scale > 1 && e.touches.length === 0) clampViewerPan();
-    if (!viewerSwipe) return;
     if (e.touches.length > 0) return;
+    pan = null;
+    const hadZoom = viewerZoom.scale > 1;
+    const swipe = viewerSwipe;
     const t = e.changedTouches[0];
-    const dx = t.clientX - viewerSwipe.x;
-    if (viewerZoom.scale <= 1 && viewerSwipe.axis === 'x' && Math.abs(dx) > 42) viewerStep(dx < 0 ? 1 : -1);
+    const dx = swipe ? t.clientX - swipe.x : 0;
+    const axis = swipe?.axis;
+    resetViewerZoom();
     viewerSwipe = null;
+    if (swipe && !hadZoom && axis === 'x' && Math.abs(dx) > 42) viewerStep(dx < 0 ? 1 : -1);
   }, { passive: true });
 })();
 

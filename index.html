@@ -69,6 +69,8 @@
   transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1);
 }
 [data-style=editorial] .ed-scroll-reveal.is-visible{opacity:1;transform:none}
+[data-style=editorial] #edGalleryGrid .ed-scroll-reveal:nth-child(3n+2){transition-delay:.07s}
+[data-style=editorial] #edGalleryGrid .ed-scroll-reveal:nth-child(3n+3){transition-delay:.14s}
 [data-style=editorial] .sect-head .sect-ko,[data-style=editorial] .sect-head--solo .sect-ko{
   display:block;margin:0 0 20px;font:600 var(--fs-title)/1.35 var(--sans);letter-spacing:-.02em;color:var(--text)
 }
@@ -1896,8 +1898,9 @@ document.querySelectorAll('img').forEach(img => {
 if (isEditorial() && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const revealTargets = document.querySelectorAll([
     '#invitation .sect-head', '#greeting', '#familyIntro',
-    '#day .sect-head', '#whenBlock',
-    '#location .ed-loc-head',
+    '#day .sect-head', '#whenBlock', '#day .cal',
+    '#gallery .sect-head', '#edGalleryGrid .ed-gallery-grid__cell',
+    '#location .ed-loc-head', '#mapHost',
     '#rsvp .sect-head', '#rsvpNote',
     '#accounts .sect-head', '#accounts .sect-note',
     '.ed-closing-thanks', '.ed-closing-names', '.ed-closing-date'

@@ -73,9 +73,13 @@
 }
 [data-style=editorial] #invitation .rule,[data-style=editorial] #invitation .family{display:none}
 [data-style=editorial] #profiles{display:none}
-[data-style=editorial] .family-intro{margin:8px 0 14px;font:400 14px/1.75 var(--sans);text-align:center;color:#333}
-[data-style=editorial] .family-intro p{margin:0 0 8px}
-[data-style=editorial] .family-intro p:last-child{margin-bottom:0}
+[data-style=editorial] .family-intro{
+  display:grid;grid-template-columns:max-content max-content max-content;column-gap:.35em;row-gap:8px;
+  justify-content:center;margin:8px auto 14px;max-width:100%;font:400 14px/1.75 var(--sans);color:#333;
+}
+[data-style=editorial] .family-intro .family-parents{text-align:right;color:#333}
+[data-style=editorial] .family-intro .family-rel{min-width:2.75em;white-space:nowrap;text-align:left;color:#333}
+[data-style=editorial] .family-intro .family-name{font-weight:500;color:#222;text-align:left}
 [data-style=editorial] .body-ko{font-family:var(--sans);font-size:15px;line-height:1.85;text-align:center;color:#333}
 [data-style=editorial] .lead{font:400 15px/1.65 var(--sans);letter-spacing:0;text-align:center;color:var(--text);margin:0 0 18px}
 [data-style=editorial] .btn{border-radius:0;border-color:#d4d4d4;font-size:14px;font-weight:500;background:#fff}
@@ -940,11 +944,18 @@ CONFIG.family.forEach(f => {
 if (isEditorial()) {
   const intro = $('familyIntro');
   CONFIG.family.forEach(f => {
-    const rel = f.side === '신랑' ? '아들' : '딸';
+    const rel = f.side === '신랑' ? '장남' : '장녀';
     const name = f.side === '신랑' ? CONFIG.groom : CONFIG.bride;
-    const p = document.createElement('p');
-    p.textContent = `${f.father} · ${f.mother} 의 ${rel} ${name}`;
-    intro.append(p);
+    const parents = document.createElement('span');
+    parents.className = 'family-parents';
+    parents.textContent = `${f.father}·${f.mother}`;
+    const relEl = document.createElement('span');
+    relEl.className = 'family-rel';
+    relEl.textContent = `의 ${rel}`;
+    const nameEl = document.createElement('span');
+    nameEl.className = 'family-name';
+    nameEl.textContent = name;
+    intro.append(parents, relEl, nameEl);
   });
 }
 

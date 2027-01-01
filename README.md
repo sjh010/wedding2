@@ -19,8 +19,8 @@ cd /Users/jeonghwanso/workspace/wedding2
 python3 -m http.server 8000
 ```
 
-`http://localhost:8000/` · Editorial: `?style=editorial`
+`http://localhost:8000/` (기본 **Editorial**)
 
-**스타일:** `tape`(기본) · `editorial` — [MOID Editorial Mono](https://moid.co.kr/samples/editorial-mono) 참고. `CONFIG.style` 또는 `?style=editorial`로 비교.
+**스타일:** `editorial`(기본) · `tape` — 테이프 카드는 `?style=tape`. Editorial은 [MOID Editorial Mono](https://moid.co.kr/samples/editorial-mono) 참고. `CONFIG.style`로 기본값 변경 가능.
 
 `wedding/wedding_v2/`는 로컬 개발용 복사본(`../assets/`).

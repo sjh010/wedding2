@@ -140,12 +140,21 @@
 [data-style=editorial] #location .btn-row--2{display:none}
 [data-style=editorial] #location .btn-row.editorial-only{display:none}
 [data-style=editorial] #day .dday{display:none}
-[data-style=editorial] #mapHost{display:none}
-[data-style=editorial] .ed-route-map{display:block;color:#777;text-decoration:none}
+[data-style=editorial] #location .map-host{
+  margin-top:0;min-height:320px;border:1px solid #ccc;border-radius:0;box-shadow:none;overflow:hidden;
+}
+[data-style=editorial] #location .map-canvas{height:320px}
+[data-style=editorial] #location .map-fallback{min-height:320px}
+[data-style=editorial] .ed-route-toggle{
+  display:block;width:100%;min-height:44px;margin:12px 0 0;padding:10px 16px;
+  border:1px solid #ccc;background:#fff;color:#222;font:500 14px/1.35 var(--sans);
+}
+[data-style=editorial] .ed-route-map{display:block;margin-top:12px;color:#777;text-decoration:none}
 [data-style=editorial] .ed-route-map__crop{display:block;overflow:hidden;aspect-ratio:848/610;background:#fff}
 [data-style=editorial] .ed-route-map__crop img{width:100%;max-width:none;height:auto;transform:translateY(-8%)}
 [data-style=editorial] .ed-route-map__hint{display:block;margin:4px 0 0;text-align:right;font:400 12px/1.5 var(--sans)}
 [data-style=editorial] #edRouteMap[hidden],
+[data-style=editorial] #mapHost[hidden],
 [data-style=editorial] #edMapApps[hidden],
 [data-style=editorial] #edTransit[hidden],
 [data-style=editorial] #locParking[hidden]{display:none}
@@ -636,6 +645,11 @@ fieldset{border:0;margin:0 0 10px;padding:0}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="11" height="11"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
           <span>주소 복사</span>
         </button>
+        <button type="button" class="ed-route-toggle" id="edRouteToggle" aria-expanded="false" aria-controls="edRouteMap">약도 보기</button>
+        <a class="ed-route-map" id="edRouteMap" href="assets/images/jostiel-route-map.png" target="_blank" rel="noopener" aria-label="구로역 2·3번 출구, 제이오스티엘과 5번 게이트 약도 크게 보기" hidden>
+          <span class="ed-route-map__crop"><img src="assets/images/jostiel-route-map.png" width="848" height="1307" loading="lazy" alt="구로역 2·3번 출구와 제이오스티엘, 구로기계공구상가 5번 게이트 위치를 표시한 약도"></span>
+          <span class="ed-route-map__hint">약도 크게 보기 ↗</span>
+        </a>
       </div>
       <div class="ed-tabs editorial-only" id="locTabs" role="tablist" aria-label="장소 안내"></div>
       <div class="venue">
@@ -643,10 +657,6 @@ fieldset{border:0;margin:0 0 10px;padding:0}
         <p class="venue-sub" id="venueHall"></p>
         <p class="venue-addr" id="venueAddress"></p>
       </div>
-      <a class="ed-route-map editorial-only" id="edRouteMap" href="assets/images/jostiel-route-map.png" target="_blank" rel="noopener" aria-label="구로역 2·3번 출구, 제이오스티엘과 5번 게이트 약도 크게 보기">
-        <span class="ed-route-map__crop"><img src="assets/images/jostiel-route-map.png" width="848" height="1307" loading="lazy" alt="구로역 2·3번 출구와 제이오스티엘, 구로기계공구상가 5번 게이트 위치를 표시한 약도"></span>
-        <span class="ed-route-map__hint">약도 크게 보기 ↗</span>
-      </a>
       <div class="map-host map-host--locked" id="mapHost">
         <div id="kakaoMap" class="map-canvas" role="img" aria-label="예식장 위치 지도"></div>
         <p class="map-shield" id="mapShield" hidden aria-hidden="true">지도를 움직이려면 탭하세요</p>
@@ -1235,14 +1245,14 @@ function bootKakaoMap() {
     });
 }
 
-if (!isEditorial() && 'IntersectionObserver' in window) {
+if ('IntersectionObserver' in window) {
   const mapObserver = new IntersectionObserver(entries => {
     if (!entries[0]?.isIntersecting) return;
     mapObserver.disconnect();
     bootKakaoMap();
   }, { rootMargin: '80px 0px', threshold: 0.05 });
   mapObserver.observe($('mapHost'));
-} else if (!isEditorial()) {
+} else {
   bootKakaoMap();
 }
 
@@ -1256,7 +1266,14 @@ transportEntries.forEach(([name, text]) => {
 });
 if (isEditorial()) {
   const locTabs = $('locTabs');
-  const routeParts = [$('edRouteMap'), $('edMapApps'), $('edTransit')];
+  const routeToggle = $('edRouteToggle');
+  const routeMap = $('edRouteMap');
+  routeToggle.addEventListener('click', () => {
+    routeMap.hidden = !routeMap.hidden;
+    routeToggle.setAttribute('aria-expanded', String(!routeMap.hidden));
+    routeToggle.textContent = routeMap.hidden ? '약도 보기' : '약도 닫기';
+  });
+  const routeParts = [$('mapHost'), $('edMapApps'), $('edTransit')];
   const parkingPanel = $('locParking');
   const transitRoot = $('edTransit');
   transitRoot.innerHTML = `
@@ -1918,7 +1935,7 @@ if (isEditorial() && 'IntersectionObserver' in window && !matchMedia('(prefers-r
     '#invitation .sect-head', '#greeting', '#familyIntro',
     '#day .sect-head', '#whenBlock', '#day .cal',
     '#gallery .sect-head', '#edGalleryGrid .ed-gallery-grid__cell',
-    '#location .ed-loc-head', '#edRouteMap',
+    '#location .ed-loc-head', '#mapHost',
     '#rsvp .sect-head', '#rsvpNote',
     '#accounts .sect-head', '#accounts .sect-note',
     '.ed-closing-thanks', '.ed-closing-names', '.ed-closing-date'

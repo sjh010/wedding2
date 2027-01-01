@@ -1920,11 +1920,19 @@ if (!isEditorial()) {
 if (CONFIG.music) {
   const audio = $('audio'), music = $('music');
   const musicIcon = music.querySelector('span');
+  const cover = $('top');
+  const startOnCoverTap = () => {
+    if (audio.paused) audio.play().catch(() => {});
+  };
   audio.src = CONFIG.music;
   audio.volume = 0.45;
   music.hidden = false;
-  audio.addEventListener('error', () => { music.hidden = true; });
+  audio.addEventListener('error', () => {
+    music.hidden = true;
+    cover.removeEventListener('click', startOnCoverTap);
+  });
   audio.addEventListener('play', () => {
+    cover.removeEventListener('click', startOnCoverTap);
     music.setAttribute('aria-pressed', 'true');
     music.setAttribute('aria-label', '배경음악 일시정지');
     musicIcon.textContent = 'Ⅱ';
@@ -1935,9 +1943,12 @@ if (CONFIG.music) {
     musicIcon.textContent = '▶';
   });
   music.addEventListener('click', () => {
+    cover.removeEventListener('click', startOnCoverTap);
     if (audio.paused) audio.play().catch(() => toast('음악을 재생할 수 없습니다.'));
     else audio.pause();
   });
+  cover.addEventListener('click', startOnCoverTap, { once: true });
+  audio.play().catch(() => {});
 }
 
 document.querySelectorAll('img').forEach(img => {

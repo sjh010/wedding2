@@ -486,7 +486,11 @@ fieldset{border:0;margin:0 0 10px;padding:0}
 .viewer-top{display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 16px 10px;font-size:13px;color:#ccc}
 .viewer-stage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y;flex:1 1 auto}
 .viewer-frame{flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px 16px 16px;box-sizing:border-box}
-.viewer-photo{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none;display:block}
+.viewer-photo{
+  max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none;
+  display:block;transform-origin:center center;touch-action:none;
+}
+.viewer-stage--zoomed{touch-action:none}
 .viewer-foot{display:flex;justify-content:center;gap:28px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .viewer-foot button{width:44px;height:44px;font-size:22px;color:#fff}
 
@@ -1711,14 +1715,43 @@ function openViewer(i) {
   openDlg(viewer);
 }
 const padViewerCount = n => String(n).padStart(2, '0');
+const viewerImgEl = $('viewerImg');
+const viewerStageEl = $('viewerStage');
+let viewerZoom = { scale: 1, tx: 0, ty: 0 };
+const VIEWER_ZOOM_MAX = 4;
+
+function resetViewerZoom() {
+  viewerZoom = { scale: 1, tx: 0, ty: 0 };
+  viewerImgEl.style.transform = '';
+  viewerStageEl.classList.remove('viewer-stage--zoomed');
+}
+
+function clampViewerPan() {
+  const maxX = (viewerImgEl.offsetWidth * (viewerZoom.scale - 1)) / 2 + 48;
+  const maxY = (viewerImgEl.offsetHeight * (viewerZoom.scale - 1)) / 2 + 48;
+  viewerZoom.tx = Math.max(-maxX, Math.min(maxX, viewerZoom.tx));
+  viewerZoom.ty = Math.max(-maxY, Math.min(maxY, viewerZoom.ty));
+}
+
+function applyViewerZoom() {
+  if (viewerZoom.scale <= 1.02) {
+    resetViewerZoom();
+    return;
+  }
+  viewerStageEl.classList.add('viewer-stage--zoomed');
+  clampViewerPan();
+  viewerImgEl.style.transform = `translate3d(${viewerZoom.tx}px, ${viewerZoom.ty}px, 0) scale(${viewerZoom.scale})`;
+}
+
 function updateViewer() {
   const p = viewerPhotos[viewIndex];
-  const img = $('viewerImg');
+  const img = viewerImgEl;
   img.removeAttribute('style');
   img.removeAttribute('width');
   img.removeAttribute('height');
   img.src = p.src;
   img.alt = p.alt || '';
+  resetViewerZoom();
   if (document.documentElement.dataset.style === 'editorial') {
     $('viewerCount').textContent = `${padViewerCount(viewIndex + 1)} / ${padViewerCount(viewerPhotos.length)}`;
   } else {
@@ -1726,6 +1759,7 @@ function updateViewer() {
   }
 }
 const viewerStep = dir => {
+  if (viewerZoom.scale > 1) return;
   viewIndex = (viewIndex + dir + viewerPhotos.length) % viewerPhotos.length;
   updateViewer();
 };
@@ -1734,16 +1768,62 @@ $('viewerNext').addEventListener('click', () => viewerStep(1));
 $('viewerEdPrev').addEventListener('click', () => viewerStep(-1));
 $('viewerEdNext').addEventListener('click', () => viewerStep(1));
 viewer.addEventListener('cancel', e => { e.preventDefault(); closeDlg(viewer); });
-if (isEditorial()) {
+viewer.addEventListener('close', () => { resetViewerZoom(); });
+
+(() => {
+  const touchDist = touches => {
+    const dx = touches[1].clientX - touches[0].clientX;
+    const dy = touches[1].clientY - touches[0].clientY;
+    return Math.hypot(dx, dy);
+  };
+  let pinch = null;
+  let pan = null;
   let viewerSwipe = null;
-  const vStage = $('viewerStage');
-  vStage.addEventListener('touchstart', e => {
+
+  viewerStageEl.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      viewerSwipe = null;
+      pan = null;
+      pinch = {
+        dist: touchDist(e.touches),
+        scale: viewerZoom.scale || 1,
+        tx: viewerZoom.tx,
+        ty: viewerZoom.ty
+      };
+      return;
+    }
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
+    if (viewerZoom.scale > 1) {
+      viewerSwipe = null;
+      pan = { x: t.clientX, y: t.clientY, tx: viewerZoom.tx, ty: viewerZoom.ty };
+      return;
+    }
     viewerSwipe = { x: t.clientX, y: t.clientY, axis: null };
+    pan = null;
   }, { passive: true });
-  vStage.addEventListener('touchmove', e => {
-    if (!viewerSwipe || e.touches.length !== 1) return;
+
+  viewerStageEl.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinch) {
+      const dist = touchDist(e.touches);
+      if (pinch.dist > 0) {
+        viewerZoom.scale = Math.min(VIEWER_ZOOM_MAX, Math.max(1, pinch.scale * (dist / pinch.dist)));
+        viewerZoom.tx = pinch.tx;
+        viewerZoom.ty = pinch.ty;
+        applyViewerZoom();
+      }
+      e.preventDefault();
+      return;
+    }
+    if (e.touches.length === 1 && pan && viewerZoom.scale > 1) {
+      const t = e.touches[0];
+      viewerZoom.tx = pan.tx + (t.clientX - pan.x);
+      viewerZoom.ty = pan.ty + (t.clientY - pan.y);
+      applyViewerZoom();
+      e.preventDefault();
+      return;
+    }
+    if (!viewerSwipe || e.touches.length !== 1 || viewerZoom.scale > 1) return;
     const t = e.touches[0];
     const dx = t.clientX - viewerSwipe.x;
     const dy = t.clientY - viewerSwipe.y;
@@ -1753,17 +1833,28 @@ if (isEditorial()) {
     }
     if (viewerSwipe.axis === 'x') e.preventDefault();
   }, { passive: false });
-  vStage.addEventListener('touchend', e => {
+
+  viewerStageEl.addEventListener('touchend', e => {
+    if (e.touches.length < 2) pinch = null;
+    if (pan && e.touches.length === 0) pan = null;
+    if (viewerZoom.scale > 1 && e.touches.length === 0) clampViewerPan();
     if (!viewerSwipe) return;
+    if (e.touches.length > 0) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - viewerSwipe.x;
-    if (viewerSwipe.axis === 'x' && Math.abs(dx) > 42) viewerStep(dx < 0 ? 1 : -1);
+    if (viewerZoom.scale <= 1 && viewerSwipe.axis === 'x' && Math.abs(dx) > 42) viewerStep(dx < 0 ? 1 : -1);
     viewerSwipe = null;
   }, { passive: true });
-} else {
+})();
+
+if (!isEditorial()) {
   let vx = 0;
-  $('viewerStage').addEventListener('pointerdown', e => { vx = e.clientX; });
-  $('viewerStage').addEventListener('pointerup', e => {
+  viewerStageEl.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') return;
+    vx = e.clientX;
+  });
+  viewerStageEl.addEventListener('pointerup', e => {
+    if (e.pointerType === 'touch' || viewerZoom.scale > 1) return;
     const dx = e.clientX - vx;
     if (Math.abs(dx) < 48) return;
     viewerStep(dx < 0 ? 1 : -1);

@@ -71,7 +71,11 @@
   position:static;width:auto;height:auto;margin:0 0 20px;padding:0;overflow:visible;clip:auto;white-space:normal;
   font:600 var(--fs-title)/1.35 var(--sans);letter-spacing:-.02em;color:var(--text)
 }
-[data-style=editorial] #invitation .rule,[data-style=editorial] #invitation .family{display:none}
+[data-style=editorial] #invitation .family{display:none}
+[data-style=editorial] #invitation .rule{
+  display:block;width:min(220px,72%);height:1px;margin:28px auto 22px;border:0;
+  background:#ddd;
+}
 [data-style=editorial] #profiles{display:none}
 [data-style=editorial] .family-intro{
   display:grid;grid-template-columns:max-content max-content max-content;column-gap:.35em;row-gap:8px;

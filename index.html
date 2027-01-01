@@ -64,6 +64,11 @@
 [data-style=editorial] #invitation{padding-top:var(--sect-y)}
 [data-style=editorial] .sect-en{display:none}
 [data-style=editorial] .sect-head{margin-bottom:0}
+[data-style=editorial] .ed-scroll-reveal{
+  opacity:0;transform:translate3d(0,18px,0);
+  transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1);
+}
+[data-style=editorial] .ed-scroll-reveal.is-visible{opacity:1;transform:none}
 [data-style=editorial] .sect-head .sect-ko,[data-style=editorial] .sect-head--solo .sect-ko{
   display:block;margin:0 0 20px;font:600 var(--fs-title)/1.35 var(--sans);letter-spacing:-.02em;color:var(--text)
 }
@@ -509,7 +514,10 @@ fieldset{border:0;margin:0 0 10px;padding:0}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--text);color:var(--surface);padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;max-width:92%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .music{position:fixed;right:max(10px,calc((100vw - var(--shell))/2 + 10px));bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;background:var(--surface);border:1px solid var(--line);border-radius:50%;font-size:15px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  [data-style=editorial] .ed-scroll-reveal{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -1884,6 +1892,29 @@ if (CONFIG.music) {
 document.querySelectorAll('img').forEach(img => {
   img.addEventListener('error', () => { img.style.opacity = '.25'; });
 });
+
+if (isEditorial() && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const revealTargets = document.querySelectorAll([
+    '#invitation .sect-head', '#greeting', '#familyIntro',
+    '#day .sect-head', '#whenBlock',
+    '#location .ed-loc-head',
+    '#rsvp .sect-head', '#rsvpNote',
+    '#accounts .sect-head', '#accounts .sect-note',
+    '.ed-closing-thanks', '.ed-closing-names', '.ed-closing-date'
+  ].join(','));
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  revealTargets.forEach(target => {
+    if (target.getBoundingClientRect().top <= innerHeight * 0.85) return;
+    target.classList.add('ed-scroll-reveal');
+    revealObserver.observe(target);
+  });
+}
 </script>
 </body>
 </html>

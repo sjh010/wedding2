@@ -143,8 +143,40 @@
 [data-style=editorial] .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 [data-style=editorial] .profile-card{text-align:center;display:flex;flex-direction:column;align-items:center}
 [data-style=editorial] .profile-card .profile-rows{text-align:left;width:100%}
-[data-style=editorial] .account-chooser .btn{border-radius:8px;border-color:#e5e7eb;padding:14px 10px}
-[data-style=editorial] .account-panel{border:1px solid var(--ed-frame);border-radius:12px;padding:4px 14px;background:#fff}
+[data-style=editorial] #accountChooser,
+[data-style=editorial] #accountPanel{display:none}
+[data-style=editorial] .ed-account-list{display:flex;flex-direction:column;gap:8px}
+[data-style=editorial] .ed-acc{
+  border:1px solid #d0d0d0;border-radius:0;box-shadow:none;background:#fff;
+}
+[data-style=editorial] .ed-acc-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:52px;margin:0;padding:0 16px;border:0;background:#fff;
+  font:500 14px/1.35 var(--sans);color:#222;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+[data-style=editorial] .ed-acc-icon{
+  flex-shrink:0;width:24px;height:24px;display:grid;place-items:center;color:#222;
+}
+[data-style=editorial] .ed-acc-icon svg{width:18px;height:18px;display:block}
+[data-style=editorial] .ed-acc-body{border-top:1px solid #e5e5e5}
+[data-style=editorial] .ed-acc-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 16px;border-bottom:1px solid #e5e5e5;
+}
+[data-style=editorial] .ed-acc-row:last-child{border-bottom:0}
+[data-style=editorial] .ed-acc-info{min-width:0;flex:1}
+[data-style=editorial] .ed-acc-rel-holder{margin:0 0 4px;font-size:12px;line-height:1.4;color:#777}
+[data-style=editorial] .ed-acc-rel-holder .ed-acc-holder{font-size:14px;color:#222;font-weight:500}
+[data-style=editorial] .ed-acc-bank{margin:0 0 4px;font-size:12px;line-height:1.4;color:#777}
+[data-style=editorial] .ed-acc-num{margin:0;font-size:14px;line-height:1.45;color:#222;font-weight:500;font-variant-numeric:tabular-nums;word-break:break-all}
+[data-style=editorial] .ed-acc-copy{
+  flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:92px;min-height:44px;padding:8px 12px;border:1px solid #ccc;border-radius:0;
+  background:#fff;font:500 13px/1.2 var(--sans);color:#222;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+[data-style=editorial] .ed-acc-copy svg{width:16px;height:16px;flex-shrink:0}
 #profiles{background:var(--bg-profiles)}
 .ed-hero{position:relative;min-height:680px;color:#fff;overflow:hidden}
 .ed-hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:grayscale(1)}
@@ -599,6 +631,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}
         <h2 class="sect-ko">마음 전하기</h2>
       </header>
       <p class="sect-note">축하의 마음을 전해주실 분들을 위해 계좌를 안내드립니다.</p>
+      <div class="ed-account-list editorial-only" id="edAccountList"></div>
       <div class="account-chooser" id="accountChooser"></div>
       <div class="account-panel" id="accountPanel" hidden></div>
     </div>
@@ -1330,43 +1363,118 @@ if (gallery.length) {
   }
 }
 
+const ED_ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const ED_ICON_MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/></svg>';
+const ED_ICON_COPY_SM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="11" height="11"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+
+function accountSideLabel(key) {
+  return key.startsWith('신랑') ? '신랑' : '신부';
+}
+
+async function copyAccountNumber(btn, number) {
+  const label = btn.querySelector('.ed-acc-copy__label');
+  const restore = label.textContent;
+  try {
+    await navigator.clipboard.writeText(number);
+    label.textContent = '복사 완료';
+    setTimeout(() => { label.textContent = restore; }, 1500);
+  } catch {
+    window.prompt('아래 내용을 복사해 주세요.', number);
+  }
+}
+
+function buildEdAccountRow(side, acc) {
+  const row = document.createElement('div');
+  row.className = 'ed-acc-row';
+  const info = document.createElement('div');
+  info.className = 'ed-acc-info';
+  info.innerHTML = `<p class="ed-acc-rel-holder">${side} · <span class="ed-acc-holder">${acc.holder}</span></p>
+    <p class="ed-acc-bank">${acc.bank}</p>
+    <p class="ed-acc-num">${acc.number}</p>`;
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = 'ed-acc-copy';
+  copy.setAttribute('aria-label', `${acc.holder} 계좌번호 복사`);
+  copy.innerHTML = `${ED_ICON_COPY_SM}<span class="ed-acc-copy__label">복사</span>`;
+  copy.addEventListener('click', e => {
+    e.stopPropagation();
+    copyAccountNumber(copy, acc.number);
+  });
+  row.append(info, copy);
+  return row;
+}
+
+function renderEdAccounts() {
+  const root = $('edAccountList');
+  Object.entries(CONFIG.accounts).forEach(([key, list]) => {
+    const side = accountSideLabel(key);
+    const slug = side === '신랑' ? 'groom' : 'bride';
+    const bodyId = `ed-acc-body-${slug}`;
+    const wrap = document.createElement('div');
+    wrap.className = 'ed-acc';
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'ed-acc-head';
+    head.setAttribute('aria-expanded', 'false');
+    head.setAttribute('aria-controls', bodyId);
+    head.innerHTML = `<span>${side}측 마음 전하실 곳</span><span class="ed-acc-icon">${ED_ICON_PLUS}</span>`;
+    const body = document.createElement('div');
+    body.className = 'ed-acc-body';
+    body.id = bodyId;
+    body.hidden = true;
+    body.replaceChildren(...list.map(acc => buildEdAccountRow(side, acc)));
+    head.addEventListener('click', () => {
+      const open = head.getAttribute('aria-expanded') === 'true';
+      head.setAttribute('aria-expanded', open ? 'false' : 'true');
+      body.hidden = open;
+      head.querySelector('.ed-acc-icon').innerHTML = open ? ED_ICON_PLUS : ED_ICON_MINUS;
+    });
+    wrap.append(head, body);
+    root.append(wrap);
+  });
+}
+
 const accountChooser = $('accountChooser');
 const accountPanel = $('accountPanel');
-let openAccountKey = '';
-Object.keys(CONFIG.accounts).forEach(key => {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'btn';
-  const who = key.startsWith('신랑') ? '신랑' : '신부';
-  btn.textContent = isEditorial() ? `${who}측 마음 전하실 곳` : `${who} ${key.startsWith('신랑') ? CONFIG.groom : CONFIG.bride} 측`;
-  btn.setAttribute('aria-expanded', 'false');
-  btn.addEventListener('click', () => {
-    const open = openAccountKey === key;
-    openAccountKey = open ? '' : key;
-    accountChooser.querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', 'false'));
-    if (open) {
-      accountPanel.hidden = true;
-      accountPanel.replaceChildren();
-      return;
-    }
-    btn.setAttribute('aria-expanded', 'true');
-    accountPanel.hidden = false;
-    accountPanel.replaceChildren(...CONFIG.accounts[key].map(acc => {
-      const row = document.createElement('div');
-      row.className = 'account-line';
-      const info = document.createElement('div');
-      info.innerHTML = `<span class="muted">${acc.bank} · ${acc.holder}</span><div class="account-num">${acc.number}</div>`;
-      const copy = document.createElement('button');
-      copy.type = 'button';
-      copy.className = 'btn';
-      copy.textContent = '복사';
-      copy.addEventListener('click', () => copyText(acc.number, '계좌번호가 복사되었습니다.'));
-      row.append(info, copy);
-      return row;
-    }));
+if (isEditorial()) {
+  renderEdAccounts();
+} else {
+  let openAccountKey = '';
+  Object.keys(CONFIG.accounts).forEach(key => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    const who = accountSideLabel(key);
+    btn.textContent = `${who} ${key.startsWith('신랑') ? CONFIG.groom : CONFIG.bride} 측`;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', () => {
+      const open = openAccountKey === key;
+      openAccountKey = open ? '' : key;
+      accountChooser.querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      if (open) {
+        accountPanel.hidden = true;
+        accountPanel.replaceChildren();
+        return;
+      }
+      btn.setAttribute('aria-expanded', 'true');
+      accountPanel.hidden = false;
+      accountPanel.replaceChildren(...CONFIG.accounts[key].map(acc => {
+        const row = document.createElement('div');
+        row.className = 'account-line';
+        const info = document.createElement('div');
+        info.innerHTML = `<span class="muted">${acc.bank} · ${acc.holder}</span><div class="account-num">${acc.number}</div>`;
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'btn';
+        copy.textContent = '복사';
+        copy.addEventListener('click', () => copyText(acc.number, '계좌번호가 복사되었습니다.'));
+        row.append(info, copy);
+        return row;
+      }));
+    });
+    accountChooser.append(btn);
   });
-  accountChooser.append(btn);
-});
+}
 
 let toastTimer;
 function toast(msg) {
